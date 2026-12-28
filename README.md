@@ -6,7 +6,7 @@ The same steps work on Windows, Mac and Linux.
 
 ## Set it up (once)
 
-1. **Make your own copy.** At the top of this page, click **Use this template** → **Create a new repository**. Give it a name and create it.
+1. **Get your own private copy.** In your section's DS 250 Slack channel, type `/ds250-repo your-github-username`, confirm your profile, and accept the GitHub invitation.
 2. **Clone your copy** to your computer, with GitHub Desktop (**File → Clone repository**) or VS Code (**Source Control → Clone Repository**).
 3. **Open the folder in VS Code** (**File → Open Folder…**).
 4. **Install uv**, the tool that installs everything else. In VS Code, open a terminal (**Terminal → New Terminal**) and paste the line for your computer:
@@ -42,7 +42,7 @@ uv run quarto render projects/unit1/unit1_task1_template.qmd
 
 The `.html` file appears next to the `.qmd`. Upload that to Canvas.
 
-Stretch Tasks have no template. For a file you made yourself, add `-M embed-resources:true` to the end of the command so your charts and styling stay inside the one file. Or ask your AI tutor to export it for you.
+Stretch Tasks have no template: make a new `.qmd` in that unit's folder and render it the same way. You can also ask your AI tutor to export a file for you.
 
 To make a PDF instead (no LaTeX needed):
 

@@ -4,3 +4,8 @@ project:
     - projects/**/*.qmd
   # Download the Unit 3 baseball database the first time a project needs it.
   pre-render: scripts/get_baseball_db.py
+
+# Put charts and styling inside the one .html file, so it works in Canvas.
+format:
+  html:
+    embed-resources: true
