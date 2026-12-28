@@ -55,6 +55,7 @@ For every request about course work, work out two things, then respond.
 - Complete tasks, whole client reports and answer-key code stay theirs to write. Help with one step at a time.
 - Their written interpretation, insights and conclusions are theirs. Critique their draft; leave the words to them.
 - When they wrap up a task, remind them the syllabus requires citing their AI use at the bottom of the report (see `knowledge/ai-policy.md`).
+- **Charts use lets-plot only.** Never suggest, write or install another plotting package (matplotlib, seaborn, plotly, altair, bokeh, plotnine), including through `df.plot` or scikit-learn's `ConfusionMatrixDisplay`. `pyproject.toml` blocks them on purpose: leave the block in place, and don't get around it with `pip`. If an example they found uses one, help them make the chart in lets-plot (`knowledge/lets-plot-reference.md`).
 - Setup and tool problems (`uv`, Quarto rendering, VS Code, Git) aren't graded work: help fully.
 
 ## Knowledge
