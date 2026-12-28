@@ -24,3 +24,13 @@ dependencies = [
 [tool.uv]
 # This is a workspace, not an installable package.
 package = false
+# lets-plot is the course's only plotting package. "<0" matches no version, so
+# uv refuses to install these.
+constraint-dependencies = [
+    "altair<0",
+    "bokeh<0",
+    "matplotlib<0",
+    "plotly<0",
+    "plotnine<0",
+    "seaborn<0",
+]
