@@ -11,7 +11,7 @@ on:
 jobs:
   render:
     # Run only in the template repo, not in students' copies of it.
-    if: github.repository == 'byuidatascience/ds250-workspace'
+    if: github.repository == 'byui-math-dept/ds250-workspace'
     strategy:
       fail-fast: false
       matrix:
