@@ -11,10 +11,10 @@ Rendering isn't graded work, so help fully. The code and writing inside the repo
 2. **Render it** from the workspace folder, with their file's path in quotes:
 
    ```bash
-   uv run quarto render "projects/unit1/unit1_task1_template.qmd" --to html -M embed-resources:true
+   uv run quarto render "projects/unit1/unit1_task1_template.qmd" --to html
    ```
 
-   Keep `-M embed-resources:true`. It puts charts and styling inside the one file; without it, a file made from scratch (every Stretch Task) needs a second folder that Canvas won't have.
+   `_quarto.yml` keeps charts and styling inside the one file. If a `_files` folder appears beside the `.html`, the file's own header turned that off: remove `embed-resources: false` or `self-contained: false` from it and render again. Put the file path right after `render`; with an option first, Quarto renders the whole project.
 3. **If it fails**, read the error.
    - A setup problem (`uv`, Quarto, a missing package, no network): fix it with them.
    - An error in their own code: switch to the `debug-with-me` skill. Never hide it with `error: true`, `eval: false` or by deleting the cell.
