@@ -42,6 +42,8 @@ uv run quarto render projects/unit1/unit1_task1_template.qmd
 
 The `.html` file appears next to the `.qmd`. Upload that to Canvas.
 
+Stretch Tasks have no template. For a file you made yourself, add `-M embed-resources:true` to the end of the command so your charts and styling stay inside the one file. Or ask your AI tutor to export it for you.
+
 To make a PDF instead (no LaTeX needed):
 
 ```bash
