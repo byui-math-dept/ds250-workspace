@@ -36,11 +36,11 @@ LetsPlot.setup_html(isolated_frame=True)
 
 
 ```{python}
-# Learn morea about Code Cells: https://quarto.org/docs/reference/cells/cells-jupyter.html
+# Learn more about Code Cells: https://quarto.org/docs/reference/cells/cells-jupyter.html
 
 # Include and execute your code here
 sqlite_file = 'lahmansbaseballdb.sqlite'
-# this file must be in the same location as your .qmd or .py file
+# your workspace downloads this file into projects/unit3/ for you, so keep this .qmd in that folder
 con = sqlite3.connect(sqlite_file)
 ```
 
