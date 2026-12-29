@@ -15,9 +15,9 @@ projects/**/*.typ
 /.quarto/
 **/*.quarto_ipynb
 
-# The Unit 3 baseball database downloads on first render (63 MB, not committed)
+# SQLite makes an empty database when a path is wrong; keep only the Unit 3 one
 *.sqlite
-*.sqlite*.part
+!projects/unit3/lahmansbaseballdb.sqlite
 
 # OS clutter
 .DS_Store

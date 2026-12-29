@@ -40,7 +40,7 @@ LetsPlot.setup_html(isolated_frame=True)
 
 # Include and execute your code here
 sqlite_file = 'lahmansbaseballdb.sqlite'
-# your workspace downloads this file into projects/unit3/ for you, so keep this .qmd in that folder
+# the database is in this folder, so keep this .qmd here too
 con = sqlite3.connect(sqlite_file)
 ```
 

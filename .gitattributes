@@ -1,0 +1,5 @@
+# Keep data files exactly as they are on every computer
+projects/**/*.csv -text
+projects/**/*.json -text
+*.gz binary
+*.sqlite binary
