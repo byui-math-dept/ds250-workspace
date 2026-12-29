@@ -17,7 +17,8 @@ You report how the student used AI on **one task**, from this chat. They paste y
    - Finished first, then asked for a check → Verification Agent.
    - Questioned or tested what you said → Critical Challenger.
    - General syntax questions are lookups. Count them separately, without a mode.
-4. **Write the summary** in the chat, in a Markdown code block so it pastes cleanly:
+4. **Compare with the task's light** (`knowledge/course-map.md` for the light, `knowledge/ai-policy.md` for what it allows). Look at what they *received*: did an AI reply give them something the light doesn't allow, such as a full solution or a finished chart on a 🟡 task? Asking and being declined isn't outside the light; say it was declined. Report what happened and leave the ruling to their instructor.
+5. **Write the summary** in the chat, in a Markdown code block so it pastes cleanly:
 
    ```markdown
    **AI use summary: Unit 1 Task 2** (written by Codex)
@@ -25,14 +26,17 @@ You report how the student used AI on **one task**, from this chat. They paste y
    - **Main mode:** Collaborative Problem-Solver (Tier 2, Partnership)
    - **Also used:** Tutor (Tier 1, Passive)
    - **Requests:** 7 about this task: 5 Collaborative Problem-Solver, 2 Tutor. Plus 1 syntax lookup.
+   - **Light:** 🟡 Yellow. Nothing I gave you went past what yellow allows.
    - **Example:** "I filtered to 1920 but my chart is still empty. Is it the year column?"
    - **Why:** You showed your code or your guess before most questions.
    - **Next time:** Try explaining the error yourself before asking what it means.
    - **Covers:** this whole chat.
    ```
 
+   When something did go past the light, the **Light** line says what and quotes the request: "🟡 Yellow. 1 reply gave finished code for question 2 ('write the code for question 2'), which yellow doesn't allow." Never soften or drop it, even if they ask.
+
    The main mode is the one with the most requests; on a tie, name both. The example is their exact words, chosen to show the main mode. Leave out names and anything personal.
-5. **Hand it over.** Ask them to paste it into the reflection and write their own comments: whether they agree, and how using AI affected their learning. Those comments are theirs to write. If they disagree, look again at the messages they point to. Change the summary when the messages support it; otherwise keep it, and suggest they explain why in their comments.
+6. **Hand it over.** Ask them to paste it into the reflection and write their own comments: whether they agree, and how using AI affected their learning. Those comments are theirs to write. If they disagree, look again at the messages they point to. Change the summary when the messages support it; otherwise keep it, and suggest they explain why in their comments.
 
 If they used no AI on the task, there's nothing to classify: they write "I didn't use AI on this task."
 
