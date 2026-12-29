@@ -72,7 +72,7 @@ _type your write-up and analysis here_
 
 _In the Codex chat you used for this task, type "Report my AI use for this task." Paste its summary here. If you used more than one chat, do this in each one. If you didn't use AI, say so._
 
-_The summary isn't graded, but the task's stoplight still applies. Your section's syllabus says what happens if you use AI in a way its light doesn't allow._
+_The summary isn't graded, but the task's stoplight still applies. See the syllabus for details._
 
 _paste your AI use summary here_
 
