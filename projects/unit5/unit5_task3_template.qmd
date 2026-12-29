@@ -139,7 +139,7 @@ _type your report here_
 
 ## AI use reflection
 
-_In the Codex chat you used for this task, type "Report my AI use for this task." Paste its summary here. If you used more than one chat, do this in each one. If you didn't use AI, say so._
+_The three Unit 5 tasks share this report. In the Codex chat you used for each task, type "Report my AI use for this task." Paste each summary here. If you used more than one chat, do this in each one. If you used any other AI tool, say which one and what for. If you didn't use AI, say so._
 
 _The summary isn't graded, but the task's stoplight still applies. See the syllabus for details._
 

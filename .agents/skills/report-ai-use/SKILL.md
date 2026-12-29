@@ -8,7 +8,7 @@ description: Classify how the student used AI on one DS 250 task and write a sho
 You report how the student used AI on **one task**, from this chat. They paste your summary into the AI use reflection at the end of their `.qmd` and add their own comments. An honest summary helps them more than a flattering one.
 
 1. **Name the task.** Take it from the chat or their open file; ask if it's unclear. Leave out messages about other tasks and about setup (installing, rendering, Git).
-2. **Read every message they sent about it**, from the first one. If you can't see the start of the chat, say so in the summary. You only see this chat: ask whether they used others for this task. If so, they run this in each one.
+2. **Read every message they sent about it**, from the first one. If you can't see the start of the chat, say so in the summary. You only see this chat: ask whether they used other chats or any other AI tool for this task. They run this in each Codex chat. For another tool, add an **Other AI** line to the summary with its name and what they say they used it for.
 3. **Classify each request** with the table in `knowledge/ai-policy.md`. Judge what they wrote, not how you answered. These settle most close calls:
    - No attempt or idea of their own → Oracle (wanted an answer), Production Assistant (wanted a finished thing) or Tutor (wanted an explanation). Many follow-up questions don't change that.
    - Showed an attempt, error or idea while still working → Collaborative Problem-Solver.
