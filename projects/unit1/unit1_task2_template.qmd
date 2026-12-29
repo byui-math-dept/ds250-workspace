@@ -49,9 +49,10 @@ __How does your name at your birth year compare to its use historically? You mus
 _type your results and analysis here_
 
 _AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
+
+- **AI mode:** Which [AI mode](https://aimodes.ai) best describes how you used AI? (Oracle, Production Assistant, Tutor, Collaborative Problem-Solver, Verification Agent, Creative Expander, Critical Challenger, or Problem Setter)
+- **Example:** Paste one thing you asked CES ChatGPT (Codex).
+- **The Impact:** How did using AI impact your learning?
 
 ```{python}
 # Q1
@@ -67,9 +68,10 @@ __Think of a unique name from a famous movie. Plot the usage of that name and se
 _type your results and analysis here_
 
 _AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
+
+- **AI mode:** Which [AI mode](https://aimodes.ai) best describes how you used AI? (Oracle, Production Assistant, Tutor, Collaborative Problem-Solver, Verification Agent, Creative Expander, Critical Challenger, or Problem Setter)
+- **Example:** Paste one thing you asked CES ChatGPT (Codex).
+- **The Impact:** How did using AI impact your learning?
 
 ```{python}
 # Q2
@@ -84,9 +86,10 @@ __Mary, Martha, Peter, and Paul are all Christian names. From 1920 - 2000, compa
 _type your results and analysis here_
 
 _AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
+
+- **AI mode:** Which [AI mode](https://aimodes.ai) best describes how you used AI? (Oracle, Production Assistant, Tutor, Collaborative Problem-Solver, Verification Agent, Creative Expander, Critical Challenger, or Problem Setter)
+- **Example:** Paste one thing you asked CES ChatGPT (Codex).
+- **The Impact:** How did using AI impact your learning?
 
 ```{python}
 # Q3

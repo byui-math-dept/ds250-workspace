@@ -49,9 +49,10 @@ df = pl.read_json(io.BytesIO(response.content))
 _Describe your results and analysis here_
 
 _AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
+
+- **AI mode:** Which [AI mode](https://aimodes.ai) best describes how you used AI? (Oracle, Production Assistant, Tutor, Collaborative Problem-Solver, Verification Agent, Creative Expander, Critical Challenger, or Problem Setter)
+- **Example:** Paste one thing you asked CES ChatGPT (Codex).
+- **The Impact:** How did using AI impact your learning?
 
 ```{python}
 # Include and execute your code here
@@ -66,9 +67,10 @@ _AI use reflection_
 _Nothing to write/report for this question_
 
 _AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
+
+- **AI mode:** Which [AI mode](https://aimodes.ai) best describes how you used AI? (Oracle, Production Assistant, Tutor, Collaborative Problem-Solver, Verification Agent, Creative Expander, Critical Challenger, or Problem Setter)
+- **Example:** Paste one thing you asked CES ChatGPT (Codex).
+- **The Impact:** How did using AI impact your learning?
 
 ```{python}
 # Include and execute your code here
@@ -83,9 +85,10 @@ _AI use reflection_
 _Describe your results and analysis here_
 
 _AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
+
+- **AI mode:** Which [AI mode](https://aimodes.ai) best describes how you used AI? (Oracle, Production Assistant, Tutor, Collaborative Problem-Solver, Verification Agent, Creative Expander, Critical Challenger, or Problem Setter)
+- **Example:** Paste one thing you asked CES ChatGPT (Codex).
+- **The Impact:** How did using AI impact your learning?
 
 ```{python}
 # Include and execute your code here
