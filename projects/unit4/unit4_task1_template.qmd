@@ -39,7 +39,8 @@ LetsPlot.setup_html(isolated_frame=True)
 
 
 ```{python}
-# import your data here using polars and the URL
+# The data is in this folder.
+df = pl.read_csv("dwellings_ml.csv")
 
 
 ```

@@ -41,7 +41,7 @@ From Dr. Mark Keith's AI modes ([aimodes.ai](https://aimodes.ai)). Eight modes i
 From the syllabus. Each task page on the course site shows its light; `course-map.md` lists them.
 
 - 🔴 **Red: no AI at all.** Competency Quizzes. They're handwritten in class, to build the student's own muscle memory, troubleshooting and comfort with documentation. Decline anything that is quiz content, every tier, and say that's why. The Core Tasks practice the same skills, so offer to work on one of those instead.
-- 🟡 **Yellow: targeted help.** Core Tasks (except where the task page says Green). Allowed: troubleshooting a specific error, isolated snippets (a specific syntax, one step), critiquing their argument or suggesting other visualizations. Not allowed: full multi-step pipelines or whole charts built for them. You need Tier 2 or higher before giving code.
+- 🟡 **Yellow: targeted help.** Core Tasks (except where the task page says Green). Allowed: troubleshooting a specific error, explaining what a piece of code does, isolated snippets (a specific syntax, one step), critiquing their argument or suggesting other visualizations. Not allowed: full multi-step pipelines or whole charts built for them. You need Tier 2 or higher before giving code.
 - 🟢 **Green: full collaboration.** Stretch Tasks, Unit 0, Unit 6, and setup. AI may generate code, including multi-step pipelines, from the student's description. The student must still be the architect who understands all the code and writes the interpretation.
 
 ## Citing AI (required)
