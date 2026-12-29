@@ -25,7 +25,7 @@ Site: `https://byuidatascience.github.io/DS250-Course-Polars/` (paths below are 
 | 4. Get the repo: `/ds250-repo their-github-username` in their section's Slack channel | `Setup/workspace_setup.html` | They accepted the invitation and can open the repo |
 | 5. Clone it (on the repo's GitHub page: **Code → Open with GitHub Desktop**) and open the folder in VS Code | `Setup/workspace_setup.html` | They see the `projects` folder in VS Code |
 | 6. Codex, the AI tutor | `Setup/copilot_setup.html` | They're signed in |
-| 7. Install uv, Python, the packages and Quarto: they type `$setup` in Codex (`setup` skill), or type the commands on the page | `Setup/workspace_setup.html` | The Project 0 template renders |
+| 7. Install uv, Python, the packages and Quarto: they type `setup` in Codex (`setup` skill), or type the commands on the page | `Setup/workspace_setup.html` | The Project 0 template renders |
 | 8. SQL (Week 6) | `Setup/sql_setup.html` | `lahmansbaseballdb.sqlite` is in `projects/unit3/` |
 
 ## Three GitHub Desktop buttons
