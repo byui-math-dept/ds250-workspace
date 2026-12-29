@@ -64,6 +64,7 @@ When data won't load, it's a setup problem, not graded work. Help fully:
 
 - **No Run Cell buttons, or a `.qmd` opens as plain text**: the Quarto, Python or Jupyter extension is missing. In VS Code's Extensions panel, type `@recommended` and install them.
 - **"Restricted Mode" banner, or Codex or other extensions are missing**: they haven't trusted the folder. Click **Manage** on the banner, then **Trust**.
+- **Windows asks whether to let Visual Studio Code through the firewall**, the first time they run a cell: it can appear because VS Code starts Python to run the code. Our test clicked **Allow** and cells ran. Cancel hasn't been tested. If they can't click Allow (it may need an administrator), have them cancel and run the cell again to see if it works.
 - **"Command failed", then Codex asks for approval; or "access denied" on `C:\uv`**: normal on Windows. uv keeps its files outside the course folder, so Codex needs the student's OK. Say what the command does and ask them to approve it. It isn't a broken setup.
 - **`uv` not found**: close the terminal and open a new one, or restart VS Code. If it's still missing, install it:
   - Mac or Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
