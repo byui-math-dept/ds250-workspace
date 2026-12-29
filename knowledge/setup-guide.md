@@ -42,6 +42,27 @@ Point students to these first. They need no commands. If the buttons are hidden,
 - **Codex / ChatGPT**: their username (`username@byui.edu`), *not* the student email.
 - **GitHub**: their own GitHub account. If GitHub asks for single sign-on, they continue with their BYU-I account.
 
+## The data didn't download
+
+The templates load their data from the web each time they run. When the site hiccups, the error looks like broken code, but it isn't the student's mistake.
+
+**How to recognize it:** the error is on the line that loads the data (`read_json`, `read_csv` or `requests.get`), the link is unchanged from the template, and the message is one of these:
+
+- `InternalError(TapeError) at character 0 ('<')` (or character 1): the site sent an error page (`<html>`) instead of data.
+- `object-store error`, `Max retries exceeded`, `ConnectionError`, `timed out`: the site couldn't be reached.
+
+**What to do:**
+
+1. Say it plainly: "The data didn't download. Your code is fine."
+2. Compare the link with the template's (`git diff` on their file). If it changed, that's the problem: show them the original link.
+3. Wait a minute and run it again. This usually fixes it.
+4. If it fails again, have them open the link in a browser. If it doesn't open there either, it's their internet or the site: check the internet connection, then try later.
+5. If it opens in the browser but still fails in Python, or it's still down after an hour, have them post the link and the error in the class Slack.
+
+If you ran the code yourself, Codex may have blocked the internet. Ask the student to approve it before you blame the site.
+
+Don't rewrite how the data loads, switch to another copy of the data, or turn off certificate checks.
+
 ## Known problems
 
 - **`uv` not found**: close the terminal and open a new one, or restart VS Code. If it's still missing, install it:
