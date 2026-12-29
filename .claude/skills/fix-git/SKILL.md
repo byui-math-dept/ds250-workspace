@@ -8,7 +8,7 @@ description: Diagnose and fix Git and GitHub problems in the student's course re
 Git isn't graded, so help fully. **Their work comes first: nothing uncommitted may be lost.**
 
 1. **Look before touching.** Run `git status`, `git branch -vv`, `git remote -v` and `git log --oneline -5`, and read the error. Tell them in one sentence what's wrong.
-2. **Back up.** If the fix changes files or history, first copy their changed files to a new folder outside the repo, such as `../ds250-backup`, and tell them where.
+2. **Back up.** If the fix changes files or history, first copy their changed files to `../ds250-backup`, next to the repo, and tell them where. Never use a temporary folder: the computer can clear it.
 3. **Fix it**, naming each command and what it does:
    - **"Please tell me who you are"**: ask for their name and the email on their GitHub account, then `git config user.name "…"` and `git config user.email "…"`.
    - **Asks for a password, "Authentication failed", "could not read Username"**: GitHub doesn't take passwords here. Have them push from GitHub Desktop, or from VS Code's **Source Control** panel, which opens a browser sign-in. Never ask for a password or token in the chat.
