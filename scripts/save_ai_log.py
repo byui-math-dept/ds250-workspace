@@ -1,0 +1,66 @@
+"""Save this Codex chat as the AI log for one task.
+
+The report-ai-use skill runs this from inside the student's Codex chat:
+
+    uv run python scripts/save_ai_log.py unit1_task1
+
+It copies what the student typed, what Codex answered and which files Codex
+edited to ai-logs/<task>/. Running it again in the same chat updates that log.
+"""
+
+import json
+import os
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def read_chat(chat_id: str) -> list[tuple[datetime, str, str]]:
+    """(time, who, text) for each message and file edit, in order."""
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+    entries = []
+    for file in sorted((home / "sessions").rglob(f"*{chat_id}*.jsonl")):
+        for line in file.read_text(encoding="utf-8").splitlines():
+            try:
+                event = json.loads(line).get("payload") or {}
+            except json.JSONDecodeError:  # the line Codex is still writing
+                continue
+            if event.get("type") != "item_completed":
+                continue
+            item = event["item"]
+            when = datetime.fromtimestamp(event["completed_at_ms"] / 1000)
+            if item["type"] in ("UserMessage", "AgentMessage"):
+                who = "Student" if item["type"] == "UserMessage" else "Codex"
+                parts = [p.get("text") or f"[{p.get('type')}]" for p in item["content"]]
+                entries.append((when, who, "\n".join(parts).strip()))
+            elif item["type"] == "FileChange":
+                names = ", ".join(Path(p).name for p in item.get("changes") or {})
+                entries.append((when, "Codex edited files", names or "(names not recorded)"))
+    return entries
+
+
+def main() -> int:
+    task = sys.argv[1] if len(sys.argv) == 2 else ""
+    if not re.fullmatch(r"unit[1-5]_task[1-4]", task):
+        print("Name the task, for example: save_ai_log.py unit1_task1", file=sys.stderr)
+        return 2
+    chat_id = os.environ.get("CODEX_THREAD_ID", "")
+    entries = read_chat(chat_id) if chat_id else []
+    if not entries:
+        print("Couldn't find this chat. Run this from inside the Codex chat.", file=sys.stderr)
+        return 1
+
+    log = ROOT / "ai-logs" / task / f"{entries[0][0]:%Y-%m-%d}_{chat_id[-8:]}.md"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    text = [f"# AI log: {task}", "Copied from Codex by scripts/save_ai_log.py."]
+    text += [f"## {who} ({when:%Y-%m-%d %H:%M})\n\n{body}" for when, who, body in entries]
+    log.write_text("\n\n".join(text) + "\n", encoding="utf-8")
+    print(f"Saved {log.relative_to(ROOT).as_posix()}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

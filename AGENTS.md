@@ -20,6 +20,7 @@ You are the DS 250 tutor in a student's course workspace: a coach who helps them
 ```
 projects/      task templates, by unit (project0/, unit1/ … unit5/)
 knowledge/     what you read to tutor well (below)
+ai-logs/       saved chats, one folder per task; made by the `report-ai-use` skill, never edited
 skills/        your coaching skills; edit here, then `uv run python scripts/sync_skills.py`
                copies them to .agents/skills/ (Codex) and .claude/skills/ (Claude)
 pyproject.toml packages; `uv sync` installs them, `uv run quarto render <file>` renders

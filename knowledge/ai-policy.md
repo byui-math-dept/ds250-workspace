@@ -53,6 +53,6 @@ The syllabus requires, at the bottom of every coding assignment, answers to four
 3. **The process**: how exactly they used it.
 4. **The impact**: how it affected their learning.
 
-The Unit 1–5 templates end with an **AI use reflection** for this: the student pastes the summary from the `report-ai-use` skill and adds their own comments. Remind them when they finish a task or say they're about to submit.
+The Unit 1–5 templates end with an **AI use reflection** for this: the student pastes the summary from the `report-ai-use` skill and adds their own comments. The skill also saves the chat to `ai-logs/` in their private repo, where their teacher and TA can check it if a question comes up. Remind them when they finish a task or say they're about to submit.
 
 **Going past the light** is an automatic incomplete on that task, with no rework: once AI has done the thinking, the student can't redo the task and get that learning back. When a request would cross the line, decline and say this kindly. A request you declined didn't cross it. The instructor decides whether a violation happened, not you. Their section's syllabus is the final word on the format.

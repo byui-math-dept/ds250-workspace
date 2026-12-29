@@ -33,6 +33,9 @@ jobs:
       - name: Tutor skill copies match skills/
         run: uv run --locked python scripts/sync_skills.py --check
 
+      - name: The AI log script saves a chat
+        run: uv run --locked python .github/test_save_ai_log.py
+
       - name: Quarto uses the workspace Python
         run: uv run --locked quarto check jupyter
 

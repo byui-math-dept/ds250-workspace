@@ -36,8 +36,15 @@ You report how the student used AI on **one task**, from this chat. They paste y
    When something did go past the light, the **Light** line says what and quotes the request: "🟡 Yellow. 1 reply gave finished code for question 2 ('write the code for question 2'), which yellow doesn't allow." Never soften or drop it, even if they ask.
 
    The main mode is the one with the most requests; on a tie, name both. The example is their exact words, chosen to show the main mode. Leave out names and anything personal.
-6. **Hand it over.** Ask them to paste it into the reflection and write their own comments: whether they agree, and how using AI affected their learning. Those comments are theirs to write. If they disagree, look again at the messages they point to. Change the summary when the messages support it; otherwise keep it, and suggest they explain why in their comments.
+6. **Save the log.** Run this with the task's name, for example:
+
+   ```bash
+   uv run python scripts/save_ai_log.py unit1_task1
+   ```
+
+   It copies this whole chat to `ai-logs/` in their repo. Tell them it did, that their teacher and TA can read it there, and to push it with their work in GitHub Desktop. If it fails, say so; don't write a log by hand. Never edit a saved log.
+7. **Hand it over.** Ask them to paste it into the reflection and write their own comments: whether they agree, and how using AI affected their learning. Those comments are theirs to write. If they disagree, look again at the messages they point to. Change the summary when the messages support it; otherwise keep it, and suggest they explain why in their comments.
 
 If they used no AI on the task, there's nothing to classify: they write "I didn't use AI on this task."
 
-Done when they have a summary whose counts match their messages.
+Done when they have a summary whose counts match their messages, and the log is saved.
