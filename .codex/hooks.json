@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --no-sync python .codex/hooks/block_quiz_help.py",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
