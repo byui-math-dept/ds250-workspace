@@ -74,7 +74,7 @@ a[32] = "expanded_universe_fan"
 a[33] = "star_trek_fan"
 ```
 
-<!-- Combine series q and a into one series to be used as column names-->
+<!-- Combine series a and b into one series to be used as column names-->
 
 ```{python}
 b = pl.Series(pl.read_csv(data_url, skip_rows = 11, n_rows=1, has_header=False, encoding = 'utf8-lossy').row(0))
@@ -143,6 +143,6 @@ _AI use reflection_
 
 ```
 
-## Results
+## Conclusion
 
 _type your report here_
