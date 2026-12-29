@@ -73,7 +73,7 @@ _In the Codex chat you used for this task, type "Report my AI use for this task.
 
 _This also saves the whole chat in your repo's `ai-logs/` folder and pushes it to GitHub. If Codex can't push it, use GitHub Desktop. Your teacher and TA can read it, so keep personal things out of your course chats._
 
-_The summary isn't graded, but the task's stoplight still applies. Using AI in a way its light doesn't allow is an automatic incomplete with no rework, because the learning in the task can't be redone._
+_The summary isn't graded, but the task's stoplight still applies. Your section's syllabus says what happens if you use AI in a way its light doesn't allow._
 
 _paste your AI use summary here_
 
