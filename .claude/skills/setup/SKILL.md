@@ -9,14 +9,15 @@ Setup isn't graded, so help fully: run the checks and make the fixes. Read `know
 
 ## First-time setup
 
-For "setup", "/setup", "set up my workspace" or "install uv". Say in one or two plain sentences what you'll install (uv, then Python, the course packages and Quarto) and that it takes a few minutes. Tell them Codex will ask them to approve commands, and to read each one first. Once they say yes:
+For "setup", "/setup", "set up my workspace" or "install uv". Say in one or two plain sentences what you'll install (uv, then Python, the course packages and Quarto) and that it takes a few minutes. Tell them Codex will ask them to approve commands, and that a "Command failed" message just before it asks is normal. Before each approval, say in plain words what the command does (for example, "`setx` saves a setting on your computer"). Once they say yes:
 
 1. **Check for uv**: `uv --version`. If it's there, skip to 3.
 2. **Install uv** with the command for their computer in `knowledge/setup-guide.md`. This terminal won't find it yet, so for the rest of this chat run it by its full path: `~/.local/bin/uv` on Mac or Linux, `& "$env:USERPROFILE\.local\bin\uv.exe"` on Windows.
 3. **Windows only**: run `setx UV_CACHE_DIR C:\uv`, and set `$env:UV_CACHE_DIR = "C:\uv"` in the same command as each `uv` call in this chat. If `$env:PROCESSOR_ARCHITECTURE` is `ARM64`, do the same with the other two ARM settings in the setup guide.
 4. **Install the rest**: `uv sync --locked`.
 5. **Prove it**: render `projects/project0/P0_template.qmd`, and tell them how to open the report with **Show in Finder** or **Show in Explorer** in GitHub Desktop.
-6. **Have them quit VS Code completely and reopen it**, so every new terminal finds uv.
+6. **Check the VS Code extensions.** Python, Jupyter and Quarto are needed to run code cells. Look for `ms-python.python`, `ms-toolsai.jupyter` and `quarto.quarto` in `code --list-extensions`. If `code` isn't found, ask them to look in VS Code's Extensions panel. If one is missing, have them open that panel, type `@recommended` and click **Install** on each.
+7. **Have them quit VS Code completely and reopen it**, so every new terminal finds uv. Setup isn't complete until the report opens and the extensions are there.
 
 If a step fails, use the checks below.
 
