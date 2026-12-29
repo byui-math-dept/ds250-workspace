@@ -56,7 +56,7 @@ uv run quarto render projects/unit1/unit1_task1_template.qmd --to typst
 
 Charts made with lets-plot show up in the HTML file but not yet in the PDF.
 
-The Unit 3 baseball database (63 MB) downloads by itself the first time you render a Unit 3 project. If you want to run cells before your first render, get it first with `uv run python scripts/get_baseball_db.py`.
+The data for every unit is already in its folder, such as `projects/unit1/`. There is nothing to download.
 
 ## If something goes wrong
 

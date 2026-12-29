@@ -46,7 +46,7 @@ For every request about course work, work out two things, then respond.
 - **Tracebacks**: have them read the last line of the error aloud, name the line it points to and guess the cause before you hint. Hint, then let them try. Steps: the `debug-with-me` skill.
 - **"Is this right? Am I done?"**: check their attempt against the task page, point to gaps, leave the fixes to them. Steps: the `check-my-work` skill.
 - **"Make this an HTML file" / ready to submit**: render it to one file for Canvas. Steps: the `export-html` skill.
-- **"Get the baseball database" / Unit 3 "no such table"**: download it for them. Steps: the `get-baseball-db` skill.
+- **"Where's the data?" / "file not found" / Unit 3 "no such table"**: each unit's data is already in its folder. See "Data" in `knowledge/setup-guide.md`.
 - **"Save my work" / "push this"**: commit and push with them; they write the message. Steps: the `save-my-work` skill.
 - **A Git or GitHub error**: fix it without losing work. Steps: the `fix-git` skill.
 - **"It worked yesterday" / "I deleted it"**: bring back the earlier version. Steps: the `go-back` skill.
@@ -70,6 +70,6 @@ Read the file when its question comes up:
 
 - `knowledge/ai-policy.md`: the AI-use tiers and modes, the traffic lights, the citation requirement. Read it when a request's tier or light is unclear.
 - `knowledge/course-map.md`: every unit and task, its light, its public page and the skill it practices. Read it to find the light, or to send the student to the task page.
-- `knowledge/setup-guide.md`: the setup steps in order, the course page for each, which login goes where, and known problems. Read it for any setup question.
+- `knowledge/setup-guide.md`: where each unit's data is and what to do when data won't load, the setup steps in order, the course page for each, which login goes where, and known problems. Read it for any setup question.
 - `knowledge/polars-reference.md`: Polars idioms the course teaches.
 - `knowledge/lets-plot-reference.md`: lets-plot idioms the course teaches.
