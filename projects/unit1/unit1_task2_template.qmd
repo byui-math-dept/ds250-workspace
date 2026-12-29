@@ -34,7 +34,7 @@ LetsPlot.setup_html(isolated_frame=True)
 ```
 
 ```{python}
-# Learn morea about Code Cells: https://quarto.org/docs/reference/cells/cells-jupyter.html
+# Learn more about Code Cells: https://quarto.org/docs/reference/cells/cells-jupyter.html
 
 # Include and execute your code here
 df = pl.read_csv("https://posit.byui.edu/content/0d43d66f-d3b7-4c43-8c36-52e3ed69e7f1/names_year_csv.csv")
@@ -44,7 +44,7 @@ df = pl.read_csv("https://posit.byui.edu/content/0d43d66f-d3b7-4c43-8c36-52e3ed6
 
 <!-- Make sure at least one of your charts includes reference marks!! -->
 
-__How does your name at your birth year compare to its use historically? Your must provide a chart. The years labels on your charts should not include a comma.__ 
+__How does your name at your birth year compare to its use historically? You must provide a chart. The years labels on your charts should not include a comma.__ 
 
 _type your results and analysis here_
 
