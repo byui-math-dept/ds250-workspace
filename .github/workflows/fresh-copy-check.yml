@@ -26,6 +26,15 @@ jobs:
       # setup-uv publishes no major-version tag, so pin the release.
       - uses: astral-sh/setup-uv@v10.4.2
 
+      # Student laptops limit file paths to 260 characters; GitHub's machines don't,
+      # and setup-uv moves uv's folder. Undo both, then do what the setup page says.
+      - name: Make Windows behave like a student laptop
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' LongPathsEnabled 0
+          "UV_CACHE_DIR=$env:LOCALAPPDATA\uv\cache" >> $env:GITHUB_ENV
+
       - name: Install Python, packages and Quarto
         run: uv sync --locked
 
