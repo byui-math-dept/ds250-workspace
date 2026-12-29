@@ -34,7 +34,7 @@ import polars.selectors as cs
 
 LetsPlot.setup_html(isolated_frame=True)
 
-data_url = "https://byuidatascience.github.io/DS250-Course-Polars/Data/StarWars_with_emails.csv"
+data_url = "StarWars_with_emails.csv"  # the data is in this folder
 ```
 
 <!-- The first 10 rows are not part of the datset we need.
