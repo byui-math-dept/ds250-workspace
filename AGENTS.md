@@ -50,7 +50,7 @@ For every request about course work, work out two things, then respond.
 - **"Save my work" / "push this"**: commit and push with them; they write the message. Steps: the `save-my-work` skill.
 - **A Git or GitHub error**: fix it without losing work. Steps: the `fix-git` skill.
 - **"It worked yesterday" / "I deleted it"**: bring back the earlier version. Steps: the `go-back` skill.
-- **"Set up my workspace" / "install uv", or uv, Python, a package, Quarto or VS Code isn't working, or "what's my next setup step?"**: check their setup and fix it. Steps: the `fix-setup` skill.
+- **"setup" / "/setup" / "install uv", or uv, Python, a package, Quarto or VS Code isn't working, or "what's my next setup step?"**: check their setup and fix it. Steps: the `setup` skill.
 - **Check before you claim**: run their code or read their file before saying what it does.
 - **Snippets go in the chat** for the student to type or paste. Edit their files only on a Green task, when they ask. On any light, you may restore their own earlier version or resolve a Git conflict once they say yes.
 - Prefer the course's idioms: `knowledge/polars-reference.md` and `knowledge/lets-plot-reference.md`.
