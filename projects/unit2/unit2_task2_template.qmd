@@ -82,7 +82,7 @@ _AI use reflection_
 
 ## QUESTION 3
 
-__Create a barplot showing the proportion of all flights that are delayed at each airport. Describe what you learn from this graph.__  
+__Create a barplot (polished and ready for presentation, including labels, title, etc.) showing the proportion of all flights that are delayed at each airport. Describe what you learn from this graph.__  
 
 _Describe your results and analysis here_
 

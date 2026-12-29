@@ -63,7 +63,7 @@ _AI use reflection_
 
 ## QUESTION 2
 
-1. For each model (your original one, and the 2 new ones for this task), display the classification report and the permutation importances for the most important features.  Discuss which model you would recommend to the Client and why.
+1. For each model (your original one, and the 2 new ones for this task), display the classification report and the importance metrics to identify the most important features.  Discuss which model you would recommend to the Client and why.
 
 _type your write-up and analysis here_
 
