@@ -7,8 +7,9 @@ The same steps work on Windows, Mac and Linux.
 ## Set it up (once)
 
 1. **Get your own private copy.** In your section's DS 250 Slack channel, type `/ds250-repo your-github-username`, confirm your profile, and accept the GitHub invitation.
-2. **Clone your copy** to your computer, with GitHub Desktop (**File → Clone repository**) or VS Code (**Source Control → Clone Repository**).
-3. **Open the folder in VS Code** (**File → Open Folder…**).
+2. **Copy it to your computer.** On your repo's GitHub page, click **Code → Open with GitHub Desktop**, then **Clone**.
+3. **Open the folder in VS Code.** In GitHub Desktop, click **Open in Visual Studio Code**.
+   **Shortcut:** once [Codex is set up](https://byuidatascience.github.io/DS250-Course-Polars/Setup/copilot_setup.html), type `setup` and it does steps 4 and 5 with you.
 4. **Install uv**, the tool that installs everything else. In VS Code, open a terminal (**Terminal → New Terminal**) and paste the lines for your computer:
 
    Mac or Linux:
@@ -60,7 +61,7 @@ The Unit 3 baseball database (63 MB) downloads by itself the first time you rend
 ## If something goes wrong
 
 - **`uv: command not found`**: close the terminal and open a new one, or restart VS Code.
-- **Windows: `uv sync` fails while building `quarto-cli`, with "No such file or directory"**: run `setx UV_CACHE_DIR C:\uv`, quit VS Code completely, open it again, and run `uv sync`.
+- **Windows: `uv sync` fails while building `quarto-cli`, with "No such file or directory" or "The filename or extension is too long"**: run `setx UV_CACHE_DIR C:\uv`, quit VS Code completely, open it again, and run `uv sync`.
 - **A package seems missing**: run `uv sync` again.
 - Still stuck? Post the full error message in the class Slack.
 

@@ -1,11 +1,26 @@
 ---
-name: fix-setup
-description: Check and repair the student's DS 250 setup, covering uv, Python, packages, Quarto, VS Code, the notebook kernel and Codex sign-in. Use when something won't install, run or render, for "uv not found" or "No module named", on a new computer, or when they ask what setup step is next.
+name: setup
+description: Set up the student's DS 250 workspace for the first time (install uv, then Python, the packages and Quarto), or check and repair it, covering uv, Python, packages, Quarto, VS Code, the notebook kernel and Codex sign-in. Use for "setup", "/setup", "set up my workspace" or "install uv", when something won't install, run or render, for "uv not found" or "No module named", on a new computer, or when they ask what setup step is next.
 ---
 
-# Fix setup
+# Setup
 
 Setup isn't graded, so help fully: run the checks and make the fixes. Read `knowledge/setup-guide.md` first. It has the steps in order, the course's setup pages and the known problems.
+
+## First-time setup
+
+For "setup", "/setup", "set up my workspace" or "install uv". Say in one or two plain sentences what you'll install (uv, then Python, the course packages and Quarto) and that it takes a few minutes. Tell them Codex will ask them to approve commands, and to read each one first. Once they say yes:
+
+1. **Check for uv**: `uv --version`. If it's there, skip to 3.
+2. **Install uv** with the command for their computer in `knowledge/setup-guide.md`. This terminal won't find it yet, so for the rest of this chat run it by its full path: `~/.local/bin/uv` on Mac or Linux, `& "$env:USERPROFILE\.local\bin\uv.exe"` on Windows.
+3. **Windows only**: run `setx UV_CACHE_DIR C:\uv`, and set `$env:UV_CACHE_DIR = "C:\uv"` in the same command as each `uv` call in this chat. If `$env:PROCESSOR_ARCHITECTURE` is `ARM64`, do the same with the other two ARM settings in the setup guide.
+4. **Install the rest**: `uv sync --locked`.
+5. **Prove it**: render `projects/project0/P0_template.qmd`, and tell them how to open the report with **Show in Finder** or **Show in Explorer** in GitHub Desktop.
+6. **Have them quit VS Code completely and reopen it**, so every new terminal finds uv.
+
+If a step fails, use the checks below.
+
+## Check and repair
 
 1. **Find the first thing that fails.** From the workspace folder, run these in order and stop at the first failure:
 
