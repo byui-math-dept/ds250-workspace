@@ -45,7 +45,8 @@ Site: `https://byuidatascience.github.io/DS250-Course-Polars/` (paths below are 
 - **`uv sync` fails partway**: check the internet connection and free disk space, then run it again. It continues where it stopped.
 - **`.venv` is damaged, or the folder was moved or renamed**: `.venv` holds only installed packages, none of their work. Ask, then delete it and run `uv sync`.
 - **uv refuses matplotlib, seaborn, plotly, altair, bokeh or plotnine**: that's on purpose. The course uses lets-plot.
-- **Windows on ARM** (such as Snapdragon laptops): lets-plot has no version for it yet, so this can't be fixed here. They ask in the class Slack for another option. For hardware or operating system problems, the course also has a cloud computer option: `Setup/aws_setup.html`.
+- **Windows: `uv sync` fails building `quarto-cli` with "No such file or directory"**: Windows limits file paths to 260 characters. Run `setx UV_CACHE_DIR C:\uv`, have them quit VS Code completely and reopen it, then `uv sync`. To retry in the same session, set `$env:UV_CACHE_DIR = "C:\uv"` as well.
+- **Windows on ARM** (such as Snapdragon laptops; `$env:PROCESSOR_ARCHITECTURE` says `ARM64`): lets-plot has no ARM version, and Polars rejects the processor ("unknown feature flag"). Use the Intel version of Python: `setx UV_CACHE_DIR C:\uv`, `setx UV_PYTHON cpython-3.14-windows-x86_64-none`, `setx POLARS_SKIP_CPU_CHECK 1`, quit and reopen VS Code, delete `.venv` if there is one, then `uv sync` (about 10 minutes). If it still fails, they ask in the class Slack. The course also has a cloud computer option: `Setup/aws_setup.html`.
 - **Unit 3 database missing**: the `get-baseball-db` skill.
 - **Repo invitation missing or expired**: run `/ds250-repo` again in Slack. It never makes a second repo.
 - **Codex says "Unauthorized"**: they're probably signed in with the wrong account. Sign out, then sign in with `username@byui.edu`. If it still happens, ask in the class Slack.

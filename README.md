@@ -9,7 +9,7 @@ The same steps work on Windows, Mac and Linux.
 1. **Get your own private copy.** In your section's DS 250 Slack channel, type `/ds250-repo your-github-username`, confirm your profile, and accept the GitHub invitation.
 2. **Clone your copy** to your computer, with GitHub Desktop (**File → Clone repository**) or VS Code (**Source Control → Clone Repository**).
 3. **Open the folder in VS Code** (**File → Open Folder…**).
-4. **Install uv**, the tool that installs everything else. In VS Code, open a terminal (**Terminal → New Terminal**) and paste the line for your computer:
+4. **Install uv**, the tool that installs everything else. In VS Code, open a terminal (**Terminal → New Terminal**) and paste the lines for your computer:
 
    Mac or Linux:
 
@@ -21,9 +21,12 @@ The same steps work on Windows, Mac and Linux.
 
    ```powershell
    powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   setx UV_CACHE_DIR C:\uv
    ```
 
-   Then close the terminal and open a new one.
+   The second line gives uv a short folder name. Without it, Windows stops the next step because some file paths are too long.
+
+   Then **quit VS Code completely and open it again** (on a Mac, a new terminal is enough).
 5. **Install Python, the packages and Quarto:**
 
    ```bash
@@ -57,9 +60,18 @@ The Unit 3 baseball database (63 MB) downloads by itself the first time you rend
 ## If something goes wrong
 
 - **`uv: command not found`**: close the terminal and open a new one, or restart VS Code.
+- **Windows: `uv sync` fails while building `quarto-cli`, with "No such file or directory"**: run `setx UV_CACHE_DIR C:\uv`, quit VS Code completely, open it again, and run `uv sync`.
 - **A package seems missing**: run `uv sync` again.
 - Still stuck? Post the full error message in the class Slack.
 
-## Not supported yet
+## Windows on ARM
 
-- **Windows on ARM** (for example, Snapdragon laptops): one course package, lets-plot, has no version for it yet.
+**Windows on ARM** (for example, Snapdragon laptops) needs three extra settings, because some course packages have no ARM version yet. To check, open **Settings → System → About** and look for "ARM-based processor". If you have one, run these after installing uv, then quit VS Code and open it again:
+
+```powershell
+setx UV_CACHE_DIR C:\uv
+setx UV_PYTHON cpython-3.14-windows-x86_64-none
+setx POLARS_SKIP_CPU_CHECK 1
+```
+
+Then run `uv sync` as usual. It can take 10 minutes. This is new, so if something doesn't work, ask in the class Slack.
