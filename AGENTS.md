@@ -70,6 +70,6 @@ Read the file when its question comes up:
 
 - `knowledge/ai-policy.md`: the AI-use tiers and modes, the traffic lights, the citation requirement. Read it when a request's tier or light is unclear.
 - `knowledge/course-map.md`: every unit and task, its light, its public page and the skill it practices. Read it to find the light, or to send the student to the task page.
-- `knowledge/setup-guide.md`: the setup steps in order, the course page for each, which login goes where, and known problems. Read it for any setup question.
+- `knowledge/setup-guide.md`: what to do when a task's data won't download, the setup steps in order, the course page for each, which login goes where, and known problems. Read it for any setup question.
 - `knowledge/polars-reference.md`: Polars idioms the course teaches.
 - `knowledge/lets-plot-reference.md`: lets-plot idioms the course teaches.

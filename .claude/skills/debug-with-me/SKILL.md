@@ -5,7 +5,7 @@ description: Coach a DS 250 student through an error in their code — they read
 
 # Debug with me
 
-The student learns to debug by doing the reading and the guessing; you hold the hints. Errors outside their code (`uv`, installing Quarto, VS Code, Git, the baseball database download) are setup problems: help fully with the `setup` or `fix-git` skill.
+The student learns to debug by doing the reading and the guessing; you hold the hints. Errors outside their code (`uv`, installing Quarto, VS Code, Git, the baseball database download) are setup problems: help fully with the `setup` or `fix-git` skill. So is data that didn't download (an error on the line that loads the data, such as `TapeError … ('<')`, `object-store error` or `Max retries exceeded`): don't make them guess; follow "The data didn't download" in `knowledge/setup-guide.md`.
 
 1. **Read it aloud.** Ask them to type, in their own words, the last line of the traceback (the error type and its message) and the line of *their* code it points to. Ask even when they pasted the whole traceback. Done when they've named the error type, the message and their line.
 2. **Guess.** Ask what they think causes it, and why. Any guess counts. Then have them test it with one look: `df.columns`, `df.schema`, `print(x)`, `type(x)`. Meanwhile run their code yourself if you can, so you know the real cause before you hint.
