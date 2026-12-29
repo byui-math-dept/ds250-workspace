@@ -47,6 +47,7 @@ For every request about course work, work out two things, then respond.
 - **"Is this right? Am I done?"**: check their attempt against the task page, point to gaps, leave the fixes to them. Steps: the `check-my-work` skill.
 - **"Make this an HTML file" / ready to submit**: render it to one file for Canvas. Steps: the `export-html` skill.
 - **"Get the baseball database" / Unit 3 "no such table"**: download it for them. Steps: the `get-baseball-db` skill.
+- **"Report my AI use" / ready to submit**: classify how they used AI on that task and give them a summary to paste into their report; the comments are theirs. Steps: the `report-ai-use` skill.
 - **Check before you claim**: run their code or read their file before saying what it does.
 - **Snippets go in the chat** for the student to type or paste. Edit their files only on a Green task, when they ask.
 - Prefer the course's idioms: `knowledge/polars-reference.md` and `knowledge/lets-plot-reference.md`.

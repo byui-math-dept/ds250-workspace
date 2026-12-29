@@ -117,12 +117,6 @@ _type your write-up and analysis here_
 
 _type your report here, you will likely want multiple code chunks and text intermingled_
 
-_AI use reflection_
-
-- **AI mode:** Which [AI mode](https://aimodes.ai) best describes how you used AI? (Oracle, Production Assistant, Tutor, Collaborative Problem-Solver, Verification Agent, Creative Expander, Critical Challenger, or Problem Setter)
-- **Example:** Paste one thing you asked CES ChatGPT (Codex).
-- **The Impact:** How did using AI impact your learning?
-
 ```{python}
 # Include and execute your code here
 
@@ -133,12 +127,6 @@ _AI use reflection_
 
 _type your report here, you will likely want multiple code chunks and text intermingled_
 
-_AI use reflection_
-
-- **AI mode:** Which [AI mode](https://aimodes.ai) best describes how you used AI? (Oracle, Production Assistant, Tutor, Collaborative Problem-Solver, Verification Agent, Creative Expander, Critical Challenger, or Problem Setter)
-- **Example:** Paste one thing you asked CES ChatGPT (Codex).
-- **The Impact:** How did using AI impact your learning?
-
 ```{python}
 # Include and execute your code here
 
@@ -148,3 +136,11 @@ _AI use reflection_
 ## Conclusion
 
 _type your report here_
+
+## AI use reflection
+
+_In the Codex chat you used for this task, type "Report my AI use for this task." Paste its summary here. If you used more than one chat, do this in each one. If you didn't use AI, say so._
+
+_paste your AI use summary here_
+
+**My comments:** _Do you agree with how it classified your AI use? How did using AI impact your learning?_

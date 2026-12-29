@@ -48,12 +48,6 @@ __How does your name at your birth year compare to its use historically? You mus
 
 _type your results and analysis here_
 
-_AI use reflection_
-
-- **AI mode:** Which [AI mode](https://aimodes.ai) best describes how you used AI? (Oracle, Production Assistant, Tutor, Collaborative Problem-Solver, Verification Agent, Creative Expander, Critical Challenger, or Problem Setter)
-- **Example:** Paste one thing you asked CES ChatGPT (Codex).
-- **The Impact:** How did using AI impact your learning?
-
 ```{python}
 # Q1
 
@@ -67,12 +61,6 @@ __Think of a unique name from a famous movie. Plot the usage of that name and se
 
 _type your results and analysis here_
 
-_AI use reflection_
-
-- **AI mode:** Which [AI mode](https://aimodes.ai) best describes how you used AI? (Oracle, Production Assistant, Tutor, Collaborative Problem-Solver, Verification Agent, Creative Expander, Critical Challenger, or Problem Setter)
-- **Example:** Paste one thing you asked CES ChatGPT (Codex).
-- **The Impact:** How did using AI impact your learning?
-
 ```{python}
 # Q2
 
@@ -85,15 +73,17 @@ __Mary, Martha, Peter, and Paul are all Christian names. From 1920 - 2000, compa
 
 _type your results and analysis here_
 
-_AI use reflection_
-
-- **AI mode:** Which [AI mode](https://aimodes.ai) best describes how you used AI? (Oracle, Production Assistant, Tutor, Collaborative Problem-Solver, Verification Agent, Creative Expander, Critical Challenger, or Problem Setter)
-- **Example:** Paste one thing you asked CES ChatGPT (Codex).
-- **The Impact:** How did using AI impact your learning?
-
 ```{python}
 # Q3
 
 
 ```
 <!-- Make sure at least one of your charts includes reference marks!! -->
+
+## AI use reflection
+
+_In the Codex chat you used for this task, type "Report my AI use for this task." Paste its summary here. If you used more than one chat, do this in each one. If you didn't use AI, say so._
+
+_paste your AI use summary here_
+
+**My comments:** _Do you agree with how it classified your AI use? How did using AI impact your learning?_

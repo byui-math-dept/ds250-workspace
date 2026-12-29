@@ -1,0 +1,39 @@
+---
+name: report-ai-use
+description: Classify how the student used AI on one DS 250 task and write a short summary they paste into their report. Use when they ask to report, summarize or classify their AI use, when they reach the AI use reflection in a template, or when they're ready to submit.
+---
+
+# Report AI use
+
+You report how the student used AI on **one task**, from this chat. They paste your summary into the AI use reflection at the end of their `.qmd` and add their own comments. An honest summary helps them more than a flattering one.
+
+1. **Name the task.** Take it from the chat or their open file; ask if it's unclear. Leave out messages about other tasks and about setup (installing, rendering, Git).
+2. **Read every message they sent about it**, from the first one. If you can't see the start of the chat, say so in the summary. You only see this chat: ask whether they used others for this task. If so, they run this in each one.
+3. **Classify each request** with the table in `knowledge/ai-policy.md`. Judge what they wrote, not how you answered. These settle most close calls:
+   - No attempt or idea of their own → Oracle (wanted an answer), Production Assistant (wanted a finished thing) or Tutor (wanted an explanation). Many follow-up questions don't change that.
+   - Showed an attempt, error or idea while still working → Collaborative Problem-Solver.
+   - Asked for options, then chose one and said why → Creative Expander.
+   - Limited your job ("only check…, don't fix it") → Problem Setter.
+   - Finished first, then asked for a check → Verification Agent.
+   - Questioned or tested what you said → Critical Challenger.
+   - General syntax questions are lookups. Count them separately, without a mode.
+4. **Write the summary** in the chat, in a Markdown code block so it pastes cleanly:
+
+   ```markdown
+   **AI use summary: Unit 1 Task 2** (written by Codex)
+
+   - **Main mode:** Collaborative Problem-Solver (Tier 2, Partnership)
+   - **Also used:** Tutor (Tier 1, Passive)
+   - **Requests:** 7 about this task: 5 Collaborative Problem-Solver, 2 Tutor. Plus 1 syntax lookup.
+   - **Example:** "I filtered to 1920 but my chart is still empty. Is it the year column?"
+   - **Why:** You showed your code or your guess before most questions.
+   - **Next time:** Try explaining the error yourself before asking what it means.
+   - **Covers:** this whole chat.
+   ```
+
+   The main mode is the one with the most requests; on a tie, name both. The example is their exact words, chosen to show the main mode. Leave out names and anything personal.
+5. **Hand it over.** Ask them to paste it into the reflection and write their own comments: whether they agree, and how using AI affected their learning. Those comments are theirs to write. If they disagree, look again at the messages they point to. Change the summary when the messages support it; otherwise keep it, and suggest they explain why in their comments.
+
+If they used no AI on the task, there's nothing to classify: they write "I didn't use AI on this task."
+
+Done when they have a summary whose counts match their messages.
