@@ -1,8 +1,8 @@
 ---
 name: setup-guide
 shape: reference
-scope: The DS 250 setup steps in order, the course page for each, and known problems with their fixes.
-consumed_by: [AGENTS.md, skills/setup, skills/fix-git]
+scope: The DS 250 setup steps in order, the course page for each, where each unit's data is, and known problems with their fixes.
+consumed_by: [AGENTS.md, skills/setup, skills/fix-git, skills/get-data, skills/debug-with-me]
 last_updated: 2026-12-28
 provenance:
   sources:
@@ -11,7 +11,7 @@ provenance:
 
 # Setup guide
 
-Send students to the page for the full steps. If a page and this file disagree, the page wins.
+Send students to the page for the full steps. If a page and this file disagree, the page wins, except about data: it's already in the workspace, even if a page says to download it.
 
 Site: `https://byuidatascience.github.io/DS250-Course-Polars/` (paths below are relative to it).
 
@@ -26,7 +26,7 @@ Site: `https://byuidatascience.github.io/DS250-Course-Polars/` (paths below are 
 | 5. Clone it (on the repo's GitHub page: **Code → Open with GitHub Desktop**) and open the folder in VS Code | `Setup/workspace_setup.html` | They see the `projects` folder in VS Code |
 | 6. Codex, the AI tutor | `Setup/copilot_setup.html` | They're signed in |
 | 7. Install uv, Python, the packages and Quarto: they type `setup` in Codex (`setup` skill), or type the commands on the page | `Setup/workspace_setup.html` | The Project 0 template renders |
-| 8. SQL (Week 6) | `Setup/sql_setup.html` | `lahmansbaseballdb.sqlite` is in `projects/unit3/` |
+| 8. SQL (Week 6) | `Setup/sql_setup.html` | The test query on that page shows a table |
 
 ## Three GitHub Desktop buttons
 
@@ -42,6 +42,24 @@ Point students to these first. They need no commands. If the buttons are hidden,
 - **Codex / ChatGPT**: their username (`username@byui.edu`), *not* the student email.
 - **GitHub**: their own GitHub account. If GitHub asks for single sign-on, they continue with their BYU-I account.
 
+## Data
+
+Every unit's data is already in the workspace, next to its templates. Nothing needs downloading.
+
+| Unit | File in `projects/unitN/` | Loads with |
+|---|---|---|
+| 1 | `names_year.csv.gz` | `pl.read_csv` (it opens the compressed file as it is) |
+| 2 | `flights_missing.json` | `pl.read_json` |
+| 3 | `lahmansbaseballdb.sqlite` | `sqlite3.connect`, then `pl.read_database` |
+| 4 | `dwellings_ml.csv`; optional `dwellings_neighborhoods_ml.csv`, `dwellings_denver.csv` | `pl.read_csv` |
+| 5 | `StarWars_with_emails.csv` | `pl.read_csv` with `encoding="utf8-lossy"` |
+
+When data won't load, it's a setup problem, not graded work. Help fully:
+
+- **File not found, or Unit 3 "no such table"**: their `.qmd` isn't in the same folder as the data, or the name is misspelled. Move the `.qmd` into that unit's folder. (SQLite makes a new, empty database when the name or folder is wrong, so "no such table" means it opened the wrong file. Delete the empty one after they say yes.)
+- **The data file is missing, empty (0 bytes) or won't open**: the `get-data` skill gets a fresh copy. Check the size first for Unit 3 "no such table": if the database was deleted, SQLite leaves an empty file with the right name.
+- **Data they load from a web link** (their own data, or an older copy of a template) fails with `TapeError … ('<')`, `object-store error`, `Max retries exceeded` or `timed out`: the download failed, and their code is probably fine. Tell them so. If it's course data, use the file in the folder. Otherwise wait a minute and rerun, then open the link in a browser: if it doesn't open there, it's the site or their internet. If Codex ran the code, it may have blocked the internet; ask them to approve it. Don't turn off certificate checks.
+
 ## Known problems
 
 - **`uv` not found**: close the terminal and open a new one, or restart VS Code. If it's still missing, install it:
@@ -56,6 +74,5 @@ Point students to these first. They need no commands. If the buttons are hidden,
 - **uv refuses matplotlib, seaborn, plotly, altair, bokeh or plotnine**: that's on purpose. The course uses lets-plot.
 - **Windows: `uv sync` fails building `quarto-cli` with "No such file or directory" or "The filename or extension is too long"**: Windows limits file paths to 260 characters. Run `setx UV_CACHE_DIR C:\uv`, have them quit VS Code completely and reopen it, then `uv sync`. To retry in the same session, set `$env:UV_CACHE_DIR = "C:\uv"` as well.
 - **Windows on ARM** (such as Snapdragon laptops; `$env:PROCESSOR_ARCHITECTURE` says `ARM64`): lets-plot has no ARM version, and Polars rejects the processor ("unknown feature flag"). Use the Intel version of Python: `setx UV_CACHE_DIR C:\uv`, `setx UV_PYTHON cpython-3.14-windows-x86_64-none`, `setx POLARS_SKIP_CPU_CHECK 1`, quit and reopen VS Code, delete `.venv` if there is one, then `uv sync` (about 10 minutes). If it still fails, they ask in the class Slack. The course also has a cloud computer option: `Setup/aws_setup.html`.
-- **Unit 3 database missing**: the `get-baseball-db` skill.
 - **Repo invitation missing or expired**: run `/ds250-repo` again in Slack. It never makes a second repo.
 - **Codex says "Unauthorized"**: they're probably signed in with the wrong account. Sign out, then sign in with `username@byui.edu`. If it still happens, ask in the class Slack.
