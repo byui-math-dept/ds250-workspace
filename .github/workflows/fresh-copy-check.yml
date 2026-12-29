@@ -45,6 +45,9 @@ jobs:
       - name: Quarto uses the workspace Python
         run: uv run --locked quarto check jupyter
 
+      - name: Every data file is complete and opens
+        run: uv run --locked python .github/test_data.py
+
       - name: Render every template to HTML
         run: bash .github/render-templates.sh html
 

@@ -13,6 +13,7 @@ on GitHub. It never touches your .qmd files.
 import os
 import sys
 import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
@@ -59,7 +60,11 @@ def main(args: list[str]) -> int:
     for unit in units:
         for name in FILES[unit]:
             try:
-                download(unit, name)
+                try:
+                    download(unit, name)
+                except OSError:  # an empty or broken download often works the second time
+                    time.sleep(3)
+                    download(unit, name)
             except OSError as e:
                 print(f"Couldn't get {name}: {e}\nYour current file was not changed. "
                       "Close anything that has it open, check your internet, and try again.", file=sys.stderr)
