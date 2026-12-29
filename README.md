@@ -9,6 +9,7 @@ The same steps work on Windows, Mac and Linux.
 1. **Get your own private copy.** In your section's DS 250 Slack channel, type `/ds250-repo your-github-username`, confirm your profile, and accept the GitHub invitation.
 2. **Copy it to your computer.** On your repo's GitHub page, click **Code → Open with GitHub Desktop**, then **Clone**.
 3. **Open the folder in VS Code.** In GitHub Desktop, click **Open in Visual Studio Code**.
+   **Shortcut:** once [Codex is set up](https://byuidatascience.github.io/DS250-Course-Polars/Setup/copilot_setup.html), type "set up my workspace" and it does steps 4 and 5 with you.
 4. **Install uv**, the tool that installs everything else. In VS Code, open a terminal (**Terminal → New Terminal**) and paste the lines for your computer:
 
    Mac or Linux:
