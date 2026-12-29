@@ -56,7 +56,7 @@ Each unit has three **Core Tasks** (graded complete/incomplete) and one optional
 |---|---|---|---|---|
 | Core 1: Can You Predict That? | 🟡 | `Projects/unit4_task1.html` | `projects/unit4/unit4_task1_template.qmd` | scikit-learn, train/test split, a first classifier. |
 | Core 2: How Good Is It, Really? | 🟡 | `Projects/unit4_task2.html` | `projects/unit4/unit4_task2_template.qmd` | Accuracy, confusion matrix, classification report. |
-| Core 3: Show Me | 🟡 | `Projects/unit4_task3.html` | `projects/unit4/unit4_task3_template.qmd` | Comparing models, permutation importance. |
+| Core 3: Show Me | 🟡 | `Projects/unit4_task3.html` | `projects/unit4/unit4_task3_template.qmd` | Comparing models, feature importance. |
 | Stretch: Regression ML | 🟢 | `Projects/unit4_task4.html` | none (new file) | Regression models, metrics beyond accuracy. |
 
 ## Unit 5: ML prep (Star Wars survey)

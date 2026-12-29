@@ -61,7 +61,7 @@ _AI use reflection_
 
 ```
 
-1. __Build a classification model labeling houses as being built “before 1980” or “during or after 1980”.__ Your goal is to reach or exceed 90% accuracy. Report your final model choice and any other model parameters you may have tweaked (train-test split ratio, tuning parameters, etc).  
+1. __Build a classification model labeling houses as being built “before 1980” or “during or after 1980”.__ Your goal is to get 91% accuracy, or higher. Report your final model choice and any other model parameters you may have tweaked (train-test split ratio, tuning parameters, etc).  
 
 _type your write-up and analysis here_
 
