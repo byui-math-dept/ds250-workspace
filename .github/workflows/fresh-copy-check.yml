@@ -33,7 +33,7 @@ jobs:
         shell: pwsh
         run: |
           Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' LongPathsEnabled 0
-          "UV_CACHE_DIR=$env:LOCALAPPDATA\uv\cache" >> $env:GITHUB_ENV
+          "UV_CACHE_DIR=C:\uv" >> $env:GITHUB_ENV
 
       - name: Install Python, packages and Quarto
         run: uv sync --locked
