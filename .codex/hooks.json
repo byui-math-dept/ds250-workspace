@@ -5,7 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uv run --no-sync python .codex/hooks/block_quiz_help.py",
+            "command": "uv run --no-sync python \"$(git rev-parse --show-toplevel)/.codex/hooks/block_quiz_help.py\" 2>/dev/null || exit 0",
+            "commandWindows": "uv run --no-sync python .codex/hooks/block_quiz_help.py 2>nul & exit 0",
             "timeout": 30
           }
         ]

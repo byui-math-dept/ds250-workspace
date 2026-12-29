@@ -2,7 +2,8 @@
 
 Codex runs this for every message (.codex/hooks.json). It looks for words, so it
 can't spot a pasted question that never mentions a quiz; the tutor's own rules
-in AGENTS.md cover that.
+in AGENTS.md cover that. If this can't run, hooks.json lets the message through,
+so a broken setup never stops a student from asking for help.
 """
 
 import json
@@ -10,12 +11,14 @@ import re
 import sys
 
 QUIZ = re.compile(
-    r"\bcomp(?:etency)?[\s-]*quiz"  # competency quiz, comp quiz
-    r"|\bunit\s*\d?\s*quiz"  # unit quiz, unit 3 quiz
-    r"|\b(?:the|my|this|our|next|today'?s|tomorrow'?s)\s+quiz"
-    r"|\bquiz(?:zes)?\s+(?:question|problem|answer|retake)",
+    r"\bcomp(?:etency)?[.\s-]*quiz"  # competency quiz, comp. quiz
+    r"|\bunit\s*(?:\w+\s+)?quiz"  # unit quiz, unit 3 quiz, unit three quiz
+    r"|\b(?:the|my|this|our|next|upcoming|today'?s|tomorrow'?s)\s+(?:ds\s*250\s+)?quiz(?!\w*\s+column)"
+    r"|\b(?:with|on|have|take|taking)\s+a\s+quiz"
+    r"|\b(?:study|prep|review|ready)\w*\b.{0,20}\bfor\b.{0,20}\bquiz"
+    r"|\bquiz(?:zes)?\s+(?:\d|answer|retake|(?:question|problem)\s*#?\d)",
     re.IGNORECASE,
-)  # "quiz me on filter" is practice, so it gets through
+)  # "quiz me on filter" and "quiz questions on joins" are practice, so they get through
 
 REASON = (
     "Competency Quizzes are closed to AI, so I can't help with one. "
