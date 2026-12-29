@@ -50,7 +50,7 @@ You report how the student used AI on **one task**, from this chat. They paste y
    git push
    ```
 
-   Tell them their teacher and TA can read it there. If `git` is missing, or the commit or push fails, tell them to commit and push it in GitHub Desktop; don't change their Git settings. Say which of the two happened. If the script fails, say so; don't write a log by hand. Never edit a saved log.
+   Tell them their teacher and TA can read it there. If `git` is missing, or the commit or push fails, use the `fix-git` skill. Say which of the two happened. If the script fails, say so; don't write a log by hand. Never edit a saved log.
 7. **Hand it over.** Ask them to paste it into the reflection and write their own comments: whether they agree, and how using AI affected their learning. Those comments are theirs to write. If they disagree, look again at the messages they point to. Change the summary when the messages support it; otherwise keep it, and suggest they explain why in their comments.
 
 If they used no AI on the task, there's nothing to classify: they write "I didn't use AI on this task."
