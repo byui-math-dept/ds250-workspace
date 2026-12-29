@@ -38,13 +38,14 @@ Site: `https://byuidatascience.github.io/DS250-Course-Polars/` (paths below are 
 - **`uv` not found**: close the terminal and open a new one, or restart VS Code. If it's still missing, install it:
   - Mac or Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
   - Windows: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+  - After installing, they quit VS Code completely and reopen it, so Codex can find `uv`. Check again after that.
 - **"No module named …"**: they ran plain `python` or `quarto`. Use `uv run python …` or `uv run quarto …`. If it still fails, run `uv sync`.
 - **Still "No module named" when rendering**: an old Jupyter kernel is in the way. In `uv run jupyter kernelspec list`, the `python3` line should point inside this workspace's `.venv`. If it points somewhere else, explain and ask first, then `uv run jupyter kernelspec remove -y python3`.
 - **VS Code runs cells with the wrong Python**: choose **Select Kernel**, then the one in this workspace's `.venv`.
 - **`uv sync` fails partway**: check the internet connection and free disk space, then run it again. It continues where it stopped.
 - **`.venv` is damaged, or the folder was moved or renamed**: `.venv` holds only installed packages, none of their work. Ask, then delete it and run `uv sync`.
 - **uv refuses matplotlib, seaborn, plotly, altair, bokeh or plotnine**: that's on purpose. The course uses lets-plot.
-- **Windows on ARM** (such as Snapdragon laptops): lets-plot has no version for it yet, so this can't be fixed here. They ask in the class Slack for another option.
+- **Windows on ARM** (such as Snapdragon laptops): lets-plot has no version for it yet, so this can't be fixed here. They ask in the class Slack for another option. For hardware or operating system problems, the course also has a cloud computer option: `Setup/aws_setup.html`.
 - **Unit 3 database missing**: the `get-baseball-db` skill.
 - **Repo invitation missing or expired**: run `/ds250-repo` again in Slack. It never makes a second repo.
 - **Codex says "Unauthorized"**: they're probably signed in with the wrong account. Sign out, then sign in with `username@byui.edu`. If it still happens, ask in the class Slack.

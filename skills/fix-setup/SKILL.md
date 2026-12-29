@@ -28,6 +28,6 @@ Setup isn't graded, so help fully: run the checks and make the fixes. Read `know
 
 If two fixes haven't worked, stop. Write a short Slack message for them to post: their computer type, the step, the exact error, and what you tried.
 
-Git and GitHub problems: use the `fix-git` skill.
+Git and GitHub problems: use the `fix-git` skill. If the checks pass, or the error comes from the student's own code, it isn't setup: use the `debug-with-me` skill and the task's light.
 
 Done when the Project 0 report renders, or they have that message.
