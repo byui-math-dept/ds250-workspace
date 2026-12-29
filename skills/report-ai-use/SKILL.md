@@ -8,7 +8,7 @@ description: Classify how the student used AI on one DS 250 task and write a sho
 You report how the student used AI on **one task**, from this chat. They paste your summary into the AI use reflection at the end of their `.qmd` and add their own comments. An honest summary helps them more than a flattering one.
 
 1. **Name the task.** Take it from the chat or their open file; ask if it's unclear. Leave out messages about other tasks and about setup (installing, rendering, Git).
-2. **Read every message they sent about it**, from the first one. If you can't see the start of the chat, say so in the summary. You only see this chat: ask whether they used others for this task. If so, they run this in each one.
+2. **Read every message they sent about it**, from the first one. If you can't see the start of the chat, say so in the summary. You only see this chat: ask whether they used other chats or any other AI tool for this task. They run this in each Codex chat. For another tool, add an **Other AI** line to the summary with its name and what they say they used it for.
 3. **Classify each request** with the table in `knowledge/ai-policy.md`. Judge what they wrote, not how you answered. These settle most close calls:
    - No attempt or idea of their own → Oracle (wanted an answer), Production Assistant (wanted a finished thing) or Tutor (wanted an explanation). Many follow-up questions don't change that.
    - Showed an attempt, error or idea while still working → Collaborative Problem-Solver.
@@ -36,23 +36,18 @@ You report how the student used AI on **one task**, from this chat. They paste y
    When something did go past the light, the **Light** line says what and quotes the request: "🟡 Yellow. 1 reply gave finished code for question 2 ('write the code for question 2'), which yellow doesn't allow." Never soften or drop it, even if they ask.
 
    The main mode is the one with the most requests; on a tie, name both. The example is their exact words, chosen to show the main mode. Leave out names and anything personal.
-6. **Save the log.** Run this with the task's name, for example:
+6. **Save the log** (Units 1 to 5 only; skip this for other work). First tell them: this saves the whole chat in their repo and pushes it to GitHub, where their teacher and TA can read it. Run `git status -sb`. If it says `ahead`, or other files are staged, say that pushing also sends that earlier work. Ask, and wait for a yes. Then run this with the task's name, for example:
 
    ```bash
    uv run python scripts/save_ai_log.py unit1_task1
-   ```
-
-   It copies this whole chat to `ai-logs/` in their repo. Then commit only the log and push it; this needs the student's approval:
-
-   ```bash
    git add ai-logs
    git commit -m "AI log: unit1_task1" -- ai-logs
    git push
    ```
 
-   Tell them their teacher and TA can read it there. If `git` is missing, or the commit or push fails, tell them to commit and push it in GitHub Desktop; don't change their Git settings. Say which of the two happened. If the script fails, say so; don't write a log by hand. Never edit a saved log.
+   You write this one commit message; it only labels the log. If they say no, or the script fails, say the log wasn't saved, and don't write one by hand. If the commit or push fails, use the `fix-git` skill, or have them commit and push in GitHub Desktop. Say whether the log reached GitHub. Never edit a saved log.
 7. **Hand it over.** Ask them to paste it into the reflection and write their own comments: whether they agree, and how using AI affected their learning. Those comments are theirs to write. If they disagree, look again at the messages they point to. Change the summary when the messages support it; otherwise keep it, and suggest they explain why in their comments.
 
-If they used no AI on the task, there's nothing to classify: they write "I didn't use AI on this task."
+If they used no AI on the task, there's nothing to classify: they write "I didn't use AI on this task." No log is needed.
 
-Done when they have a summary whose counts match their messages, and the log is saved.
+Done when they have a summary whose counts match their messages, and you've told them whether the log was saved and pushed.
