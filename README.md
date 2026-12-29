@@ -56,7 +56,7 @@ uv run quarto render projects/unit1/unit1_task1_template.qmd --to typst
 
 Charts made with lets-plot show up in the HTML file but not yet in the PDF.
 
-The data for every unit is already in its folder, such as `projects/unit1/`. There is nothing to download.
+The data for every unit is already in its folder, such as `projects/unit1/`. There is nothing to download. If a data file is missing or won\'t open, ask your AI tutor to "get the data", or run `uv run python scripts/get_data.py unit1` with your unit.
 
 ## If something goes wrong
 

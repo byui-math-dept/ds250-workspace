@@ -46,7 +46,7 @@ For every request about course work, work out two things, then respond.
 - **Tracebacks**: have them read the last line of the error aloud, name the line it points to and guess the cause before you hint. Hint, then let them try. Steps: the `debug-with-me` skill.
 - **"Is this right? Am I done?"**: check their attempt against the task page, point to gaps, leave the fixes to them. Steps: the `check-my-work` skill.
 - **"Make this an HTML file" / ready to submit**: render it to one file for Canvas. Steps: the `export-html` skill.
-- **"Where's the data?" / "file not found" / Unit 3 "no such table"**: each unit's data is already in its folder. See "Data" in `knowledge/setup-guide.md`.
+- **"Get the data" / "file not found" / Unit 3 "no such table" / a data file won't open**: the data is already in each unit's folder. Check it, and replace it if it's broken. Steps: the `get-data` skill.
 - **"Save my work" / "push this"**: commit and push with them; they write the message. Steps: the `save-my-work` skill.
 - **A Git or GitHub error**: fix it without losing work. Steps: the `fix-git` skill.
 - **"It worked yesterday" / "I deleted it"**: bring back the earlier version. Steps: the `go-back` skill.

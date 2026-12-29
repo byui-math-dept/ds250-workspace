@@ -1,8 +1,8 @@
 ---
 name: setup-guide
 shape: reference
-scope: The DS 250 setup steps in order, the course page for each, and known problems with their fixes.
-consumed_by: [AGENTS.md, skills/setup, skills/fix-git]
+scope: The DS 250 setup steps in order, the course page for each, where each unit's data is, and known problems with their fixes.
+consumed_by: [AGENTS.md, skills/setup, skills/fix-git, skills/get-data, skills/debug-with-me]
 last_updated: 2026-12-28
 provenance:
   sources:
@@ -11,7 +11,7 @@ provenance:
 
 # Setup guide
 
-Send students to the page for the full steps. If a page and this file disagree, the page wins.
+Send students to the page for the full steps. If a page and this file disagree, the page wins, except about data: it's already in the workspace, even if a page says to download it.
 
 Site: `https://byuidatascience.github.io/DS250-Course-Polars/` (paths below are relative to it).
 
@@ -57,7 +57,7 @@ Every unit's data is already in the workspace, next to its templates. Nothing ne
 When data won't load, it's a setup problem, not graded work. Help fully:
 
 - **File not found, or Unit 3 "no such table"**: their `.qmd` isn't in the same folder as the data, or the name is misspelled. Move the `.qmd` into that unit's folder. (SQLite makes a new, empty database when the name or folder is wrong, so "no such table" means it opened the wrong file. Delete the empty one after they say yes.)
-- **The data file was deleted or changed**: bring back the original with the `go-back` skill.
+- **The data file is missing, empty (0 bytes) or won't open**: the `get-data` skill gets a fresh copy. Check the size first for Unit 3 "no such table": if the database was deleted, SQLite leaves an empty file with the right name.
 - **Data they load from a web link** (their own data, or an older copy of a template) fails with `TapeError … ('<')`, `object-store error`, `Max retries exceeded` or `timed out`: the download failed, and their code is probably fine. Tell them so. If it's course data, use the file in the folder. Otherwise wait a minute and rerun, then open the link in a browser: if it doesn't open there, it's the site or their internet. If Codex ran the code, it may have blocked the internet; ask them to approve it. Don't turn off certificate checks.
 
 ## Known problems
