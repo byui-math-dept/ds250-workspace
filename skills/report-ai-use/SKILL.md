@@ -8,14 +8,18 @@ description: Classify how the student used AI on one DS 250 task and write a sho
 You report how the student used AI on **one task**, from this chat. They paste your summary into the AI use reflection at the end of their `.qmd` and add their own comments. An honest summary helps them more than a flattering one.
 
 1. **Name the task.** Take it from the chat or their open file; ask if it's unclear. Leave out messages about other tasks and about setup (installing, rendering, Git).
-2. **Save the log** (Units 1 to 5 only; skip this for other work). Asking for this report is what saves the log, so don't ask permission. Tell them in one sentence: you're saving this whole chat to their repo on GitHub, where their teacher and TA can read it. Then run this one command with the task's name, exactly in this form and not joined to another command, so Codex doesn't stop them for approval:
+2. **Save the log** (Units 1 to 5 only; skip this for other work).
+   - **They asked for the report:** that request is what saves the log, so don't ask permission.
+   - **They didn't ask** (they only said they're done or ready to submit): offer the report, and say it also saves this chat to GitHub. Go on once they accept.
+
+   Tell them in one sentence: you're saving this whole chat to their repo on GitHub, where their teacher and TA can read it, along with any commits they haven't pushed yet. Then run this one command with the task's name, exactly in this form and not joined to another command, so Codex doesn't stop them for approval:
 
    ```bash
    uv run python scripts/save_ai_log.py unit1_task1
    ```
 
-   It saves the chat, commits only the log and pushes. The push also sends any earlier commits they hadn't pushed. If it says the log isn't on GitHub, the log is still safe on their computer: use the `fix-git` skill, or have them push in GitHub Desktop. If it can't find the chat, say the log wasn't saved, and don't write one by hand. Never edit a saved log.
-3. **Read every message they sent about it**, from the first one. If you can't see the start of the chat, say so in the summary. You only see this chat, so in step 7 you ask whether they used other chats or any other AI tool for this task; don't stop to ask now. They run this in each Codex chat. For another tool, add an **Other AI** line to the summary with its name and what they say they used it for.
+   It saves the chat, commits only the log and pushes. If it fails, tell them exactly what it said. When the log is saved on their computer but not on GitHub, nothing is lost: run it once more, then use the `fix-git` skill, or have them commit (if it isn't committed) and push in GitHub Desktop. If it can't find the chat, say the log wasn't saved, and don't write one by hand. Never edit a saved log.
+3. **Read every message they sent about it**, from the first one. If you can't see the start of the chat, say so in the summary. You only see this chat, so in step 7 you ask whether they used other chats or any other AI tool for this task; don't stop to ask now. They run this in each Codex chat. Leave the **Other AI** line for them to fill in unless they've told you; never write "none" for them.
 4. **Classify each request** with the table in `knowledge/ai-policy.md`. Judge what they wrote, not how you answered. These settle most close calls:
    - No attempt or idea of their own → Oracle (wanted an answer), Production Assistant (wanted a finished thing) or Tutor (wanted an explanation). Many follow-up questions don't change that.
    - Showed an attempt, error or idea while still working → Collaborative Problem-Solver.
@@ -38,12 +42,13 @@ You report how the student used AI on **one task**, from this chat. They paste y
    - **Why:** You showed your code or your guess before most questions.
    - **Next time:** Try explaining the error yourself before asking what it means.
    - **Covers:** this whole chat.
+   - **Other AI:** _(fill in: the tool and what you used it for, or "none")_
    ```
 
    When something did go past the light, the **Light** line says what and quotes the request: "🟡 Yellow. 1 reply gave finished code for question 2 ('write the code for question 2'), which yellow doesn't allow." Never soften or drop it, even if they ask.
 
    The main mode is the one with the most requests; on a tie, name both. The example is their exact words, chosen to show the main mode. Leave out names and anything personal.
-7. **Hand it over.** End with one message that has the summary, whether the log reached GitHub, and the question about other chats or AI tools. If they name another tool, add it and give them the updated summary. Ask them to paste it into the reflection and write their own comments: whether they agree, and how using AI affected their learning. Those comments are theirs to write. If they disagree, look again at the messages they point to. Change the summary when the messages support it; otherwise keep it, and suggest they explain why in their comments.
+7. **Hand it over.** End with one message that has the summary, whether the log reached GitHub, and the question about other chats or AI tools. When they answer, even with "no", run the step 2 command again without asking, so their answer is in the log on GitHub too (it updates the same file). Then give them the updated summary with the **Other AI** line filled in from what they said. Ask them to paste it into the reflection and write their own comments: whether they agree, and how using AI affected their learning. Those comments are theirs to write. If they disagree, look again at the messages they point to. Change the summary when the messages support it; otherwise keep it, and suggest they explain why in their comments.
 
 If they used no AI on the task, there's nothing to classify: they write "I didn't use AI on this task." No log is needed.
 

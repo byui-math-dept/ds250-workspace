@@ -84,6 +84,22 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         assert expected in text, expected
     assert "hidden" not in text and "secret" not in text
 
+    # one chat with both formats: keep every message once
+    both = [*events, event("agent_message", message="What does your filter keep?"), old[1]]
+    chat.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in both), encoding="utf-8")
+    assert run("unit3_task1") == 0
+    (both_log,) = (repo / "ai-logs" / "unit3_task1").iterdir()
+    text = both_log.read_text(encoding="utf-8")
+    assert "Why is my chart empty? 🎬" in text and "Is it the year column?" in text
+    assert text.count("What does your filter keep?") == 1
+
+    # Git is busy (GitHub Desktop, VS Code): never claim the log is on GitHub
+    lock = repo / ".git" / "index.lock"
+    lock.touch()
+    assert run("unit4_task1") == 3
+    lock.unlink()
+    assert run("unit4_task1") == 0  # trying again works
+
     # GitHub can't be reached: say so, and keep the log committed here
     git("remote", "set-url", "origin", str(Path(tmp) / "gone.git"), cwd=repo)
     more = item("UserMessage", content=[{"type": "text", "text": "one more question"}])

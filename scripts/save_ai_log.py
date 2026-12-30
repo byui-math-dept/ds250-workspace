@@ -25,7 +25,7 @@ def read_chat(chat_id: str) -> list[tuple[datetime, str, str]]:
     """(time, who, text) for each message and file edit, in order.
 
     Codex stores a chat in one of two formats: "items" (the terminal) or
-    "events" (seen in VS Code on 2026-12-30). A chat uses only one of them.
+    "events" (seen in VS Code on 2026-12-30). If one chat has both, keep both.
     """
     home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
     items, events, has_events = [], [], False
@@ -57,7 +57,10 @@ def read_chat(chat_id: str) -> list[tuple[datetime, str, str]]:
                 names = edited_files(event.get("input") or "")
                 if names:
                     events.append((local_time(record), "Codex edited files", names))
-    return events if has_events else items
+    if not has_events:
+        return items
+    seen = {entry[1:] for entry in items}
+    return sorted(items + [e for e in events if e[1:] not in seen], key=lambda e: e[0])
 
 
 def local_time(record: dict) -> datetime:
@@ -71,9 +74,12 @@ def edited_files(command: str) -> str:
 
 
 def git(*args: str) -> bool:
-    """Run git in the repo without ever stopping to ask for a password."""
+    """Run git in the repo. False if it fails, is missing, or waits on a sign-in."""
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
-    return subprocess.run(["git", *args], cwd=ROOT, env=env).returncode == 0
+    try:
+        return subprocess.run(["git", *args], cwd=ROOT, env=env, timeout=90).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
 
 
 def main() -> int:
@@ -95,9 +101,11 @@ def main() -> int:
     name = log.relative_to(ROOT).as_posix()
     print(f"Saved {name}", flush=True)
 
-    git("add", "--", name)
-    unchanged = git("diff", "--quiet", "HEAD", "--", name)
-    if not unchanged and not git("commit", "--quiet", "-m", f"AI log: {task}", "--", name):
+    committed = git("add", "--", name) and (
+        git("diff", "--quiet", "HEAD", "--", name)  # nothing new since the last save
+        or git("commit", "--quiet", "-m", f"AI log: {task}", "--", name)
+    )
+    if not committed:
         print("The log is saved on this computer, but it isn't committed or on GitHub.", file=sys.stderr)
         return 3
     if not git("push", "--quiet"):
