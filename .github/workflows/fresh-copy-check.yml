@@ -42,6 +42,9 @@ jobs:
       - name: Tutor skill copies match skills/
         run: uv run --locked python scripts/sync_skills.py --check
 
+      - name: The quiz block stops only quiz help
+        run: uv run --locked python .github/test_block_quiz_help.py
+
       - name: The AI log script saves a chat
         run: uv run --locked python .github/test_save_ai_log.py
 
