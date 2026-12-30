@@ -96,6 +96,8 @@ _Describe your results and analysis here_
 
 _In the Codex chat you used for this task, type "Report my AI use for this task." Paste its summary here. If you used more than one chat, do this in each one. If you used any other AI tool, say which one and what for. If you didn't use AI, say so._
 
+_This also saves the whole chat in your repo's `ai-logs/` folder and pushes it to GitHub. If Codex can't push it, use GitHub Desktop. Your teacher and TA can read it, so keep personal things out of your course chats._
+
 _The summary isn't graded, but the task's stoplight still applies. See the syllabus for details._
 
 _paste your AI use summary here_

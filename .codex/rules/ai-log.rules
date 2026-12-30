@@ -1,0 +1,9 @@
+# Lets Codex save the AI log without stopping the student for approval.
+# Only this one script: other commits and pushes still ask.
+prefix_rule(
+    pattern = ["uv", "run", "python", "scripts/save_ai_log.py"],
+    decision = "allow",
+    justification = "Saves this chat to ai-logs/, commits only that log, and pushes (with any earlier unpushed commits).",
+    match = ["uv run python scripts/save_ai_log.py unit1_task1"],
+    not_match = ["git push", "uv run python scripts/sync_skills.py"],
+)
