@@ -3,7 +3,7 @@ name: course-map
 shape: reference
 scope: Every DS 250 unit and task, its AI light, its public task page, its template in this workspace, and the skill it practices. Descriptions only, no solutions.
 consumed_by: [AGENTS.md]
-last_updated: 2026-12-23
+last_updated: 2026-12-30
 provenance:
   sources:
     - "Task pages on the public course site, https://byuidatascience.github.io/DS250-Course-Polars/ (title, AI Use line, Skills line of each page)"
@@ -16,6 +16,8 @@ Read the task page itself for the questions; send the student there rather than 
 Site: `https://byuidatascience.github.io/DS250-Course-Polars/` (paths below are relative to it).
 
 Each unit has three **Core Tasks** (graded complete/incomplete) and one optional **Stretch Task**. **Competency Quizzes** (🔴) are handwritten in class, test the same skills, and are never worked with AI.
+
+**Code-A-Long walkthroughs** (`projects/unitN/W##_codealong_*.qmd`) are practice, not graded tasks: the student follows a class video and fills in the blanks (`____`). The 🟡 limits don't apply; help them understand each step, and let them try a blank before you fill it.
 
 ## Unit 0: Testing
 

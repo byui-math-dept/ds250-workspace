@@ -1,0 +1,630 @@
+## W06.1 - U2 (Week B) - Class Code (Polars)
+
+### Below is the video for the class code walkthrough.
+[Video]()
+```{=html}
+https://video.byui.edu/media/t/1_b74u5etk
+```
+
+### Continuation of handling null values and patterns of missingness. Below is the code from the video so you can follow along.
+
+```{python}
+import polars as pl
+import numpy as np
+from lets_plot import *
+
+LetsPlot.setup_html(isolated_frame=True)
+
+# %%
+# Loading JSON data
+cars = pl.read_json('mtcars_missing.json')  # already in your projects/unit2 folder
+
+flights = pl.read_json('flights_missing.json')  # already in your projects/unit2 folder
+```
+
+```{python}
+# %%
+# creating a df with null values
+df = pl.DataFrame({
+    "name": ['Alfred', 'Batman', 'Catwoman', None],
+    "toy": [None, 'Batmobile', 'Bullwhip', None],
+    "born": [None, "1940-04-25", None, None],
+    "power": [None, None, None, None]
+})
+df
+```
+
+```{python}
+# %%
+# In Polars, .drop_nulls() replaces pandas .dropna()
+df.drop_nulls()
+```
+
+```{python}
+# %%
+# Dropping rows where ALL columns are null:
+# We use .filter() with .all_horizontal() to check across the row
+df.filter(~pl.all_horizontal(pl.all().is_null()))
+```
+
+```{python}
+# %%
+# Dropping rows with a threshold (e.g., at least 2 non-null values)
+# We use .sum_horizontal() on the boolean "is_not_null" check
+df.filter(
+    pl.sum_horizontal(pl.all().is_not_null()) >= 2
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# The example above kept rows with at least 2 non-null values.
+# Now keep rows with at least 3 non-null values.
+
+df.filter(
+    pl.sum_horizontal(pl.all().is_not_null()) >= ______
+)
+```
+
+```{python}
+# %%
+# Filling multiple columns with their respective means
+# Manual approach: List each column explicitly
+cars.with_columns([
+    pl.col('wt').fill_null(pl.col('wt').mean()),
+    pl.col('hp').fill_null(pl.col('hp').mean())
+])
+```
+```{python}
+# %%
+# Selector approach (NEW): Select columns by data type
+# This is a 'Power Tool' for when you have dozens of columns (like in ML)
+# Performance note: Selectors enable parallel processing across columns
+import polars.selectors as cs
+
+cars.with_columns(
+    cs.numeric().fill_null(cs.numeric().mean())
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+# We used cs.numeric() above to fill all numeric columns with their mean.
+# Now use selectors to fill all STRING columns with "Unknown"
+
+cars.with_columns(
+    cs.string().fill_null("____")
+)
+```
+
+```{python}
+# %%
+# BONUS: Fill in the blanks
+# Use selectors to fill numeric columns with their MEDIAN instead of mean
+
+cars.with_columns(
+    cs.numeric().fill_null(cs.numeric().______())
+)
+```
+
+```{python}
+# %%
+# Categorical replacements in Polars
+# Polars doesn't use nested dicts for .replace(). We use one dict per column or chain .replace()
+cars.with_columns([
+    pl.col('car').replace({'': 'missing', 'Merc 230': 'Mercedes 230'}),
+    pl.col('gear').replace(999, 4)
+])
+```
+
+```{python}
+# %%
+# First replace empty strings with null, then forward fill
+cars.with_columns(
+    pl.col('car').replace('', None).fill_null(strategy='forward')
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+# Above we used strategy='forward' to forward fill.
+# Now use backward fill (strategy='backward') on the 'toy' column
+
+df.with_columns(
+    pl.col("____").fill_null(strategy="____")
+)
+```
+
+```{python}
+# %%
+# Pro Tip: Multiple Summaries at once
+# We can calculate several different statistics by passing a list [] to .agg()
+# This is much cleaner than calculating them one-by-one.
+car_summary = (cars
+    .group_by('cyl')
+    .agg([
+        pl.col('wt').mean().alias('avg_weight'),
+        pl.col('hp').max().alias('max_hp'),
+        pl.len().alias('sample_size')
+    ])
+)
+car_summary
+```
+
+```{python}
+# %%
+# IDENTIFYING GAPS: The Reference Join
+# Suppose we expect to see gears 3, 4, 5, and 6 in our data.
+expected_gears = pl.DataFrame({"gear": [3, 4, 5, 6]})
+
+# By using how='right', we keep everything in our 'expected' list
+# and see which rows from our 'cars' data are missing (they will show as null).
+# This is how you find missing months in Project 2!
+gear_check = cars.join(expected_gears, on='gear', how='right')
+gear_check
+```
+
+```{python}
+# %%
+# Conditional logic with .when().then().otherwise()
+# Use this for creating new columns based on conditions (like SQL CASE statements)
+# Performance note: This is vectorized and much faster than row-wise operations
+
+# Example: Categorize flights based on delay minutes
+(flights
+    .with_columns(
+        pl.when(pl.col('minutes_delayed_total') > 100)
+          .then(pl.lit("High Delay"))
+        .when(pl.col('minutes_delayed_total') > 50)
+          .then(pl.lit("Medium Delay"))
+        .otherwise(pl.lit("Low/No Delay"))
+        .alias('delay_category')
+    )
+    .select(['airport_code', 'minutes_delayed_total', 'delay_category'])
+    .head(10)
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Create a category for flight volume: "High" if total flights > 10000,
+# "Medium" if > 5000, otherwise "Low"
+
+(flights
+    .with_columns(
+        pl.when(pl.col('num_of_flights_total') > ______)
+          .then(pl.lit("______"))
+        .when(pl.col('num_of_flights_total') > ______)
+          .then(pl.lit("______"))
+        .otherwise(pl.lit("______"))
+        .alias('volume_category')
+    )
+    .select(['airport_code', 'num_of_flights_total', 'volume_category'])
+    .head(10)
+)
+```
+
+```{python}
+# %%
+# Horizontal operations: pl.any_horizontal()
+# We already learned pl.all_horizontal() and pl.sum_horizontal()
+# Now adding pl.any_horizontal() for checking if ANY column meets a condition
+
+# Example: Check if there's a delay in ANY delay category
+# NOTE: This will error! (ComputeError: cannot compare string with numeric type)
+# (flights
+#     .with_columns(
+#         pl.any_horizontal([
+#             pl.col('num_of_delays_weather') > 0,
+#             pl.col('num_of_delays_carrier') > 0,
+#             pl.col('num_of_delays_nas') > 0
+#         ]).alias('has_any_delay')
+#     )
+#     .select(['airport_code', 'has_any_delay'])
+#     .head()
+# )
+```
+
+```{python}
+# %%
+# FIXING THE TYPE ERROR
+# The error above happens because JSON sometimes stores numbers as strings.
+# Solution: Cast the columns to the correct numeric type using .cast()
+
+# First, fix the column types (only need to do this once)
+flights = flights.with_columns([
+    pl.col('num_of_delays_weather').cast(pl.Int64, strict=False),
+    pl.col('num_of_delays_carrier').cast(pl.Int64, strict=False),
+    pl.col('num_of_delays_nas').cast(pl.Int64, strict=False),
+    pl.col('num_of_flights_total').cast(pl.Int64, strict=False),
+    pl.col('minutes_delayed_total').cast(pl.Float64, strict=False),
+])
+
+# Now the comparison works!
+(flights
+    .with_columns(
+        pl.any_horizontal([
+            pl.col('num_of_delays_weather') > 0,
+            pl.col('num_of_delays_carrier') > 0,
+            pl.col('num_of_delays_nas') > 0
+        ]).alias('has_any_delay')
+    )
+    .select(['airport_code', 'has_any_delay'])
+    .head()
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Check if ANY delay column is null (missing data)
+
+(flights
+    .with_columns(
+        pl.any_horizontal([
+            pl.col('num_of_delays_weather').______(),
+            pl.col('num_of_delays_carrier').______(),
+            pl.col('num_of_delays_nas').______()
+        ]).alias('has_null_delays')
+    )
+    .select(['airport_code', 'has_null_delays'])
+    .head()
+)
+```
+
+```{python}
+# %%
+# How many rows have missing months?
+# .value_counts() in Polars returns a DataFrame
+flights.select(pl.col('month').value_counts(sort=True))
+```
+
+```{python}
+# %%
+# Analyzing patterns of missingness
+# Polars doesn't have crosstab; we use .group_by().len().pivot()
+(flights
+    .group_by(['month', 'airport_code'])
+    .len()
+    .pivot(on='airport_code', index='month', values='len')
+    .sort('month')
+)
+```
+
+```{python}
+# %%
+# Check if all months have values
+# Equivalent to pandas .size == .count()
+flights.select(pl.col('month').is_not_null().all()).item()
+```
+
+```{python}
+# %%
+# Visual Tip: Sorting Bar Charts
+# Sort the data before plotting to control bar order
+
+# Recreate car_summary from earlier for this visualization
+car_summary = (cars
+    .group_by('cyl')
+    .agg([
+        pl.col('wt').mean().alias('avg_weight'),
+        pl.col('hp').max().alias('max_hp'),
+        pl.len().alias('sample_size')
+    ])
+    .sort('avg_weight', descending=True)  # Sort by avg_weight (highest to lowest)
+)
+
+# Convert cyl to string for categorical x-axis
+car_summary_plot = car_summary.with_columns(pl.col('cyl').cast(pl.Utf8))
+
+(ggplot(car_summary_plot.to_dict(as_series=False), aes(x='cyl', y='avg_weight')) +
+    geom_bar(stat='identity') +
+    labs(
+        title="Average Weight by Cylinders",
+        x="Cylinders (Sorted by Avg Weight)",
+        y="Avg Weight"
+    )
+)
+```
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Create a bar chart sorted by max_hp (highest to lowest)
+
+# First, sort by max_hp
+car_summary_sorted = car_summary.sort('______', descending=______)
+car_summary_sorted = car_summary_sorted.with_columns(pl.col('cyl').cast(pl.Utf8))
+
+# Then plot
+(ggplot(car_summary_sorted.to_dict(as_series=False), aes(x='______', y='______')) +
+    geom_bar(stat='identity')
+)
+```
+
+```{python}
+# %%
+# ========================================
+# HISTOGRAM VISUALIZATIONS
+# ========================================
+# Histograms show the frequency distribution of a continuous variable
+
+# Example: Distribution of total delays
+(ggplot(flights, aes(x='num_of_delays_total')) +
+    geom_histogram(binwidth=100, fill='darkgreen', alpha=0.7) +
+    labs(
+        title="Distribution of Total Delays",
+        x="Number of Total Delays",
+        y="Frequency (Count)"
+    )
+)
+```
+
+```{python}
+# %%
+# Describing Distribution Shapes:
+# - Symmetric: Balanced on both sides (bell curve)
+# - Skewed Right: Long tail on right, most values on left
+# - Skewed Left: Long tail on left, most values on right
+# - Bimodal: Two distinct peaks
+# - Uniform: Relatively flat across all values
+
+# This distribution appears RIGHT SKEWED - most flights have fewer delays,
+# but a few have very high delay counts
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Create a histogram for carrier delays with binwidth=50
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+(ggplot(flights, aes(x='____')) +
+    geom_histogram(binwidth=____, fill='purple') +
+    labs(title="Carrier Delay Distribution", x="Carrier Delays", y="Count")
+)
+```
+
+```{python}
+# %%
+# After creating histograms, you can calculate summary statistics
+# Example: Mean of total delays
+flights.select(pl.col('num_of_delays_total').mean()).item()
+```
+
+```{python}
+# %%
+# ========================================
+# EXPORTING TO JSON FORMAT
+# ========================================
+# Sometimes you need to show a single row in JSON format for verification
+
+# Get one row (example: first row after cleaning)
+single_row = flights.head(1)
+
+# Export to JSON format
+import json
+
+# Convert to dict and display as formatted JSON
+row_dict = single_row.to_dicts()[0]
+print(json.dumps(row_dict, indent=2))
+```
+
+```{python}
+# %%
+# Note: Missing values (None) will show as 'null' in JSON
+# This is the standard JSON representation of missing data
+
+# YOUR TURN: Display the 10th row in JSON format
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+row_10 = flights.____(__).to_dicts()[0]
+print(json.dumps(row_10, indent=2))
+```
+
+```{python}
+# %%
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+```
+
+```{python}
+# %%
+# ========================================
+# ANSWER KEY - YOUR TURN Exercises
+# ========================================
+# Scroll back up to try the exercises before looking at these answers!
+```
+
+```{python}
+# %%
+# Exercise 1: Keep rows with at least 3 non-null values
+df.filter(
+    pl.sum_horizontal(pl.all().is_not_null()) >= 3
+)
+```
+
+```{python}
+# %%
+# Exercise 2: Fill all STRING columns with "Unknown"
+cars.with_columns(
+    cs.string().fill_null("Unknown")
+)
+```
+
+```{python}
+# %%
+# Exercise 2 BONUS: Fill numeric columns with median
+cars.with_columns(
+    cs.numeric().fill_null(cs.numeric().median())
+)
+```
+
+```{python}
+# %%
+# Exercise 3: Backward fill the 'toy' column
+df.with_columns(
+    pl.col('toy').fill_null(strategy='backward')
+)
+```
+
+```{python}
+# %%
+# Exercise 4: Categorize flight volume using .when().then()
+(flights
+    .with_columns(
+        pl.when(pl.col('num_of_flights_total') > 10000)
+          .then(pl.lit("High"))
+        .when(pl.col('num_of_flights_total') > 5000)
+          .then(pl.lit("Medium"))
+        .otherwise(pl.lit("Low"))
+        .alias('volume_category')
+    )
+    .select(['airport_code', 'num_of_flights_total', 'volume_category'])
+    .head(10)
+)
+```
+
+```{python}
+# %%
+# Exercise 5: Check if ANY delay column is null
+(flights
+    .with_columns(
+        pl.any_horizontal([
+            pl.col('num_of_delays_weather').is_null(),
+            pl.col('num_of_delays_carrier').is_null(),
+            pl.col('num_of_delays_nas').is_null()
+        ]).alias('has_null_delays')
+    )
+    .select(['airport_code', 'has_null_delays'])
+    .head()
+)
+
+# %%
+# Exercise 6: Sort bar chart by max_hp
+car_summary_sorted = car_summary.sort('max_hp', descending=True)
+car_summary_sorted = car_summary_sorted.with_columns(pl.col('cyl').cast(pl.Utf8))
+
+(ggplot(car_summary_sorted, aes(x='cyl', y='max_hp')) +
+    geom_bar(stat='identity')
+)
+```
+
+```{python}
+# %%
+# Exercise 7: Histogram for carrier delays
+(ggplot(flights, aes(x='num_of_delays_carrier')) +
+    geom_histogram(binwidth=50, fill='#6A5ACD') +
+    labs(title="Carrier Delay Distribution", x="Carrier Delays", y="Count")
+)
+```
+
+```{python}
+# %%
+# Exercise 8: Display 10th row in JSON format
+row_10 = flights.head(10).tail(1).to_dicts()[0]
+print(json.dumps(row_10, indent=2))
+```

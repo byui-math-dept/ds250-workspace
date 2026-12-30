@@ -1,0 +1,571 @@
+## W10.1 - P4 (Week B) - Class Code (Polars)
+
+### Below is the video for the class code walkthrough.
+[Video]()
+
+
+```{=html}
+https://video.byui.edu/media/t/1_tb0rzm27
+```
+
+### Introduction to the functions you will be learning in this unit. Below is the code used in the video so you can follow along.
+
+```{python}
+# %%
+import polars as pl
+import numpy as np
+from lets_plot import *
+
+LetsPlot.setup_html(isolated_frame=True)
+```
+
+```{python}
+# %%
+# Load modules
+from sklearn.model_selection import train_test_split
+from sklearn import tree
+from sklearn import metrics
+
+# from sklearn.naive_bayes import GaussianNB
+# from sklearn.ensemble import GradientBoostingClassifier
+```
+
+```{python}
+# %%
+# Load data
+dwellings_ml = pl.read_csv('dwellings_ml.csv')  # already in your projects/unit4 folder
+
+dwellings_ml.head()
+```
+
+```{python}
+# %%
+# Using polars.selectors for efficient column management
+import polars.selectors as cs
+
+X_pred = dwellings_ml.drop(cs.matches('before1980|yrbuilt|parcel'))
+y_pred = dwellings_ml.select(cs.matches("before1980"))
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X_pred, y_pred, test_size = .34, random_state = 76)
+```
+
+```{python}
+# %%
+# Decision Tree Classification
+clf = tree.DecisionTreeClassifier()
+clf = clf.fit(X_train, y_train)
+y_pred = clf.predict(X_test)
+# y_probs = clf.predict_proba(X_test)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Create a decision tree with max_depth=5 and fit it to the training data
+
+clf_shallow = tree.DecisionTreeClassifier(max_depth=______)
+clf_shallow = clf_shallow.______(X_train, y_train)
+y_pred_shallow = clf_shallow.______(X_test)
+```
+
+```{python}
+# %%
+print(metrics.classification_report(y_test, y_pred))
+```
+
+```{python}
+# Confusion Matrix
+from sklearn.metrics import confusion_matrix
+print(confusion_matrix(y_test, y_pred))
+```
+
+```{python}
+# The confusion matrix as a table: rows are the actual 0 and 1
+pl.DataFrame(metrics.confusion_matrix(y_test, clf.predict(X_test)), schema=["predicted 0", "predicted 1"])
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Display the confusion matrix for your shallow tree model (clf_shallow)
+
+pl.DataFrame(metrics.confusion_matrix(y_test, ______.predict(X_test)), schema=["predicted 0", "predicted 1"])
+```
+
+```{python}
+# %%
+# Create a Polars DataFrame for feature importances
+# Best practice: Keep data in Polars for fast sorting/filtering — lets_plot reads it directly
+df_features = pl.DataFrame({
+    'f_names': X_train.columns,
+    'f_values': clf.feature_importances_
+}).sort('f_values', descending=True)
+
+df_features.head(10)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Create a feature importances DataFrame for your shallow tree (clf_shallow)
+# and sort by f_values in descending order
+
+df_features_shallow = pl.DataFrame({
+    'f_names': X_train.columns,
+    'f_values': clf_shallow.______
+}).sort(______, descending=______)
+
+df_features_shallow.head(10)
+```
+
+```{python}
+#%%
+from lets_plot import ggplot, aes, geom_bar, coord_flip, ggtitle, xlab, ylab
+
+# Get top 20 features (lets_plot reads Polars directly)
+df_features_top20 = df_features.head(20)
+
+# Order bars by importance (ascending, so the largest ends up on top after coord_flip)
+f_order = df_features_top20.sort('f_values')['f_names'].to_list()
+
+(ggplot(df_features_top20, aes(x='f_names', y='f_values')) +
+    geom_bar(stat='identity') +
+    scale_x_discrete(limits=f_order) +
+    coord_flip() +
+    ggtitle('Top 20 Feature Importances') +
+    xlab('Features') +
+    ylab('Feature Importance')
+)
+```
+
+```{python}
+# %%
+# ROC curve for Decision Tree
+# ROC curve is a common diagnostic tool for classification models
+# It shows the tradeoff between true positive rate and false positive rate at different thresholds
+# In less technical terms it means that it shows how well the model can separate the two classes (before1980 vs after1980)
+fpr, tpr, _ = metrics.roc_curve(y_test, clf.predict_proba(X_test)[:, 1])
+(ggplot(pl.DataFrame({"fpr": fpr, "tpr": tpr}), aes("fpr", "tpr"))
+    + geom_line()
+    + geom_abline(slope=1, intercept=0, linetype="dashed")
+    + labs(x="False positive rate", y="True positive rate"))
+```
+
+```{python}
+# %%
+# ========================================
+# PERMUTATION IMPORTANCE
+# ========================================
+# Built-in feature_importances_ shows what features CAN be used by the model.
+# Permutation importance shows what features the model ACTUALLY RELIES ON.
+
+# Key differences:
+# - feature_importances_: Fast, tree-only, can be biased by correlated features
+# - permutation_importance: Slower, works with any model, more reliable
+
+# If you've removed correlated features, both methods should agree!
+
+from sklearn.inspection import permutation_importance
+
+# Calculate permutation importance
+# n_repeats: How many times to shuffle each feature (more = more reliable, but slower)
+perm_importance = permutation_importance(
+    clf, X_test, y_test,
+    n_repeats=10,
+    random_state=76
+)
+
+# Create DataFrame with permutation importance
+df_perm = pl.DataFrame({
+    'f_names': X_train.columns,
+    'perm_importance': perm_importance.importances_mean,  # Average across repeats
+    'perm_std': perm_importance.importances_std  # Standard deviation (uncertainty)
+}).sort('perm_importance', descending=True)
+
+df_perm.head(20)
+```
+
+```{python}
+# %%
+# Compare built-in vs permutation importance side by side
+# Join the two DataFrames
+df_comparison = (df_features
+    .join(df_perm.select(['f_names', 'perm_importance']), on='f_names', how='left')
+    .rename({'f_values': 'builtin_importance'})
+    .sort('builtin_importance', descending=True)
+    .head(20)
+)
+
+df_comparison
+```
+
+```{python}
+# %%
+# Visualize permutation importance
+df_perm_top20 = df_perm.head(20)
+
+perm_order = df_perm_top20.sort('perm_importance')['f_names'].to_list()
+
+(ggplot(df_perm_top20, aes(x='f_names', y='perm_importance')) +
+    geom_bar(stat='identity', fill='#FF6F61') +
+    scale_x_discrete(limits=perm_order) +
+    coord_flip() +
+    ggtitle('Top 20 Permutation Importances') +
+    xlab('Features') +
+    ylab('Permutation Importance')
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Calculate permutation importance for the shallow tree (clf_shallow)
+# and create a DataFrame sorted by importance
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+perm_shallow = permutation_importance(
+    ______, X_test, y_test,
+    n_repeats=____,
+    random_state=76
+)
+
+df_perm_shallow = pl.DataFrame({
+    'f_names': X_train.columns,
+    'perm_importance': perm_shallow.______.______
+}).sort('______', descending=______)
+
+df_perm_shallow.head(10)
+```
+
+```{python}
+# %%
+# KEY INSIGHT:
+# If built-in feature importance and permutation importance rankings are VERY DIFFERENT:
+#   - You likely have correlated features (multicollinearity)
+#   - Solution: Remove highly correlated features
+#
+# If built-in feature importance and permutation importance rankings are SIMILAR:
+#   - Your features are well-engineered with low correlation
+#   - Both methods agree on what's important
+#   - This is the goal for good feature engineering!
+```
+
+```{python}
+# %%
+# ========================================
+# REGRESSION: Predicting House Age
+# ========================================
+# Regression models predict continuous numbers (like Year Built)
+# instead of categories (like Before 1980).
+
+# Prepare data for year prediction
+# Note: For regression, we need to include 'yrbuilt' in our initial dataset
+X_reg = dwellings_ml.drop(cs.matches('before1980|yrbuilt|parcel'))
+y_reg = dwellings_ml.select('yrbuilt').to_series()
+
+# Split into train/test for regression
+X_train_reg, X_test_reg, y_train_year, y_test_year = train_test_split(
+    X_reg, y_reg, test_size=.34, random_state=76
+)
+
+from sklearn.tree import DecisionTreeRegressor
+from xgboost import XGBRegressor
+from sklearn.metrics import r2_score
+
+# 1. Baseline: Decision Tree Regressor
+dt_reg = DecisionTreeRegressor(max_depth=5)
+dt_reg.fit(X_train_reg, y_train_year)
+dt_preds = dt_reg.predict(X_test_reg)
+print(f"Decision Tree R^2: {r2_score(y_test_year, dt_preds):.3f}")
+```
+
+```{python}
+# 2. Professional Tool: XGBoost Regressor
+# Boosting is an ensemble method where trees learn from the errors of previous trees
+xgb_reg = XGBRegressor(n_estimators=100, learning_rate=0.1, max_depth=6)
+xgb_reg.fit(X_train_reg, y_train_year)
+xgb_preds = xgb_reg.predict(X_test_reg)
+print(f"XGBoost R^2: {r2_score(y_test_year, xgb_preds):.3f}")
+
+# %%
+# 3. Visual Diagnostic: Actual vs Predicted
+# In a perfect model, every dot would fall on the 45-degree line (geom_abline)
+results_df = pl.DataFrame({'actual': y_test_year.to_numpy().flatten(), 'predicted': xgb_preds})
+
+(ggplot(results_df, aes(x='actual', y='predicted')) +
+    geom_point(alpha=0.2) + # Using alpha to see where data points 'pile up'
+    geom_abline(slope=1, intercept=0, color='red', linetype='dashed') +
+    scale_x_continuous(format='d') +
+    scale_y_continuous(format='d') +
+    labs(
+        title="Actual vs Predicted Year Built (XGBoost)",
+        subtitle=f"R-squared: {r2_score(y_test_year, xgb_preds):.3f}",
+        x="Actual Year Built",
+        y="Predicted Year Built"
+    )
+)
+```
+
+```{python}
+# %%
+# ROC Curve for Decision Tree
+fpr, tpr, _ = metrics.roc_curve(y_test, clf.predict_proba(X_test)[:, 1])
+(ggplot(pl.DataFrame({"fpr": fpr, "tpr": tpr}), aes("fpr", "tpr"))
+    + geom_line()
+    + geom_abline(slope=1, intercept=0, linetype="dashed")
+    + labs(x="False positive rate", y="True positive rate"))
+```
+
+```{python}
+# %%
+# Learning Curve: Understanding Model Performance vs Training Size
+# This helps determine if more data would improve the model
+# Key for CSE450: Know when your model has "plateaued"
+
+from sklearn.model_selection import learning_curve
+import numpy as np
+import polars as pl
+from lets_plot import *
+
+train_sizes, train_scores, test_scores = learning_curve(
+    clf, X_train, y_train,
+    cv=5,
+    train_sizes=np.linspace(0.1, 1.0, 10),
+    random_state=76
+)
+
+# Calculate mean and std
+train_mean = np.mean(train_scores, axis=1)
+train_std = np.std(train_scores, axis=1)
+test_mean = np.mean(test_scores, axis=1)
+test_std = np.std(test_scores, axis=1)
+
+# Create Polars DataFrame
+learning_data = pl.DataFrame({
+    "train_size": train_sizes,
+    "train_score": train_mean,
+    "test_score": test_mean
+})
+
+# Reshape in Polars for ggplot-style plotting
+learning_long = learning_data.unpivot(
+    index="train_size",
+    on=["train_score", "test_score"],
+    variable_name="score_type",
+    value_name="accuracy"
+).with_columns(
+    pl.col("score_type").replace({
+        "train_score": "Training Score",
+        "test_score": "Validation Score"
+    })
+)
+
+# Plot (lets_plot reads Polars directly)
+(
+    ggplot(learning_long)
+    + geom_line(
+        aes(
+            x="train_size",
+            y="accuracy",
+            color="score_type"
+        ),
+        size=1
+    )
+    + labs(
+        title="Learning Curve: Decision Tree",
+        subtitle="When does performance plateau?",
+        x="Training Set Size",
+        y="Accuracy Score",
+        color="Score Type"
+    )
+    + ylim(0.5, 1.0)
+)
+```
+
+Note: The above cell does not have a max_depth or min_samples_leaf specified, so it will likely overfit and show a large gap between training and validation scores. This is intentional to demonstrate the concept of learning curves. If you see a flat read line like this you should be woried. 
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Calculate the R-squared for the baseline Decision Tree model (dt_preds)
+
+baseline_r2 = r2_score(______, ______)
+print(f"Baseline R-squared: {baseline_r2:.3f}")
+```
+
+```{python}
+# %%
+# YOUR TURN: Calculate the R-squared for the XGBoost model (xgb_preds)
+
+final_r2 = r2_score(______, ______)
+print(f"XGBoost R-squared: {final_r2:.3f}")
+```
+
+```{python}
+# %%
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+```
+
+```{python}
+# %%
+# ========================================
+# ANSWER KEY - YOUR TURN Exercises
+# ========================================
+# Scroll back up to try the exercises before looking at these answers!
+```
+
+```{python}
+# %%
+# Exercise 1: Create shallow decision tree with max_depth=5
+clf_shallow = tree.DecisionTreeClassifier(max_depth=5)
+clf_shallow = clf_shallow.fit(X_train, y_train)
+y_pred_shallow = clf_shallow.predict(X_test)
+```
+
+```{python}
+# %%
+# Exercise 2: Display confusion matrix for shallow tree
+pl.DataFrame(metrics.confusion_matrix(y_test, clf_shallow.predict(X_test)), schema=["predicted 0", "predicted 1"])
+```
+
+```{python}
+# %%
+# Exercise 3: Feature importances for shallow tree
+df_features_shallow = pl.DataFrame({
+    'f_names': X_train.columns,
+    'f_values': clf_shallow.feature_importances_
+}).sort('f_values', descending=True)
+
+df_features_shallow.head(10)
+```
+
+```{python}
+# %%
+# Exercise 4: Baseline R-squared (Decision Tree)
+baseline_r2 = r2_score(y_test_year, dt_preds)
+print(f"Baseline R-squared: {baseline_r2:.3f}")
+```
+
+```{python}
+# %%
+# Exercise 5: XGBoost R-squared
+final_r2 = r2_score(y_test_year, xgb_preds)
+print(f"XGBoost R-squared: {final_r2:.3f}")
+```
+
+```{python}
+# %%
+# Exercise 6: Permutation importance for shallow tree
+perm_shallow = permutation_importance(
+    clf_shallow, X_test, y_test,
+    n_repeats=10,
+    random_state=76
+)
+
+df_perm_shallow = pl.DataFrame({
+    'f_names': X_train.columns,
+    'perm_importance': perm_shallow.importances_mean
+}).sort('perm_importance', descending=True)
+
+df_perm_shallow.head(10)
+```

@@ -1,0 +1,13 @@
+## W07.1 - P3 (Week A) - Unit Walkthrough (Polars)
+
+### Below is the video for the SQL refresher.
+[Video]()
+
+```{=html}
+https://video.byui.edu/media/t/1_9t2izp1p
+```
+
+
+```{python}
+# Code for SQL (Project 3) starts in the next walkthrough file (W07.2)
+```

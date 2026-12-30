@@ -1,0 +1,307 @@
+## W07.2 - P3 (Week A) - Class Code (Polars)
+
+### Below is the video for the class code walkthrough.
+[Video]()
+
+```{=html}
+https://video.byui.edu/media/t/1_jt67kakg
+```
+
+### Learning to run SQL in Python and the equivalent Polars logic. Below is the code used in the video so you can follow along.
+
+```{python}
+# %%
+import polars as pl
+import numpy as np
+import sqlite3
+# We use Python's built-in sqlite3 to open the database, then read with
+# pl.read_database(). No extra SQL engine to install.
+```
+
+```{python}
+# %%
+# SQL connection setup
+sqlite_file = 'lahmansbaseballdb.sqlite'  # in your projects/unit3 folder
+
+# Open a connection to the SQLite database file
+con = sqlite3.connect(sqlite_file)
+```
+
+```{python}
+# %%
+# SQL: SELECT *
+q = '''
+SELECT *
+FROM batting
+LIMIT 100
+'''
+
+# Execute the SQL query
+pl.read_database(q, con, infer_schema_length=None)
+```
+
+```{python}
+# %%
+# Polars equivalent: SELECT *
+# infer_schema_length=None scans the whole table to infer types, so numeric
+# columns come back as numbers (no manual casting needed).
+batting = pl.read_database("SELECT * FROM batting", con, infer_schema_length=None)
+
+batting.head(100)
+```
+
+```{python}
+# %%
+# Pro Tip: Rounding Scalars
+# When you extract a single value with .item(), you can round it using Polars
+# .round() before calling .item(), or use np.round() afterwards.
+
+avg_ab = batting.select(pl.col('AB').mean().round(2)).item()
+
+print(f"The average at-bats is: {avg_ab}")
+```
+
+```{python}
+# %%
+# SQL: Selecting specific columns
+q = '''
+SELECT  playerid
+       ,teamid
+       ,ab
+       ,h
+FROM batting
+LIMIT 5
+'''
+
+# Execute the SQL query
+pl.read_database(q, con, infer_schema_length=None)
+```
+
+```{python}
+# %%
+# Polars equivalent: Selecting specific columns
+# Use .select() to choose columns, then .head() to limit rows
+batting.select(["playerID", "teamID", "AB", "H"]).head(5)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Select playerid, yearid, and r (runs) columns, show first 5 rows
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+batting.select(["____", "____", "____"]).head(5)
+```
+
+```{python}
+# %%
+# SQL: Calculations in SELECT
+q = '''
+SELECT playerid
+        ,teamid
+        ,ab
+        ,h
+        ,ROUND(h/(ab*1.0),3) as 'BA'
+FROM batting
+WHERE ROUND(h/(ab*1.0),3) = 1
+ORDER BY AB , H
+'''
+
+# Execute the SQL query
+pl.read_database(q, con, infer_schema_length=None)
+```
+
+```{python}
+# %%
+# Polars equivalent: Calculations in SELECT
+# Use .with_columns() to create calculated columns
+(batting
+    .with_columns(
+        (pl.col("H") / pl.col("AB")).round(3).alias("BA")
+    )
+    .filter(pl.col("BA") == 1)
+    .select(["playerID", "teamID", "AB", "H", "BA"])
+    .sort(["AB", "H"])
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Calculate runs per at-bat (r/ab), filter for values > 0.2, show top 10
+# Hint: use the > operator and a decimal threshold
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+(batting
+    .with_columns(
+        (pl.col("____") / pl.col("____")).round(3).alias("RperAB")
+    )
+    .filter(pl.col("RperAB") __ ______)
+    .select(["playerID", "teamID", "AB", "R", "RperAB"])
+    .head(10)
+)
+```
+
+```{python}
+# %%
+# SQL: GROUP BY and HAVING
+q = '''
+SELECT teamid
+        ,yearid
+        ,Sum(r) AS Total_Runs
+FROM batting
+WHERE r>50
+GROUP BY teamid, yearid
+HAVING Total_Runs > 1000
+ORDER BY teamID, yearID DESC, Total_Runs DESC
+LIMIT 10000
+'''
+
+# Execute the SQL query
+pl.read_database(q, con, infer_schema_length=None)
+```
+
+```{python}
+# %%
+# Polars equivalent: GROUP BY and HAVING
+# Use .group_by() and .agg() for aggregations
+# Use .filter() before grouping for WHERE, after grouping for HAVING
+(batting
+    .filter(pl.col("R") > 50)
+    .group_by(["teamID", "yearID"])
+    .agg(pl.col("R").sum().alias("Total_Runs"))
+    .filter(pl.col("Total_Runs") > 1000)
+    .sort(["teamID", "yearID", "Total_Runs"], descending=[False, True, True])
+    .head(10000)
+)
+```
+```{python}
+# %%
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+```
+
+```{python}
+# %%
+# ========================================
+# ANSWER KEY - YOUR TURN Exercises
+# ========================================
+# Scroll back up to try the exercises before looking at these answers!
+```
+
+```{python}
+# %%
+# Exercise 1: Select playerid, yearid, and r columns
+batting.select(["playerID", "yearID", "R"]).head(5)
+```
+
+```{python}
+# %%
+# Exercise 2: Calculate runs per at-bat, filter > 0.2
+(batting
+    .with_columns(
+        (pl.col("R") / pl.col("AB")).round(3).alias("RperAB")
+    )
+    .filter(pl.col("RperAB") > 0.2)
+    .select(["playerID", "teamID", "AB", "R", "RperAB"])
+    .head(10)
+)
+```
