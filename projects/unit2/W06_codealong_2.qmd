@@ -12,17 +12,12 @@ https://video.byui.edu/media/t/1_b74u5etk
 import polars as pl
 import numpy as np
 from lets_plot import *
-import requests
-from io import BytesIO
 
 LetsPlot.setup_html(isolated_frame=True)
 
 # %%
 # Loading JSON data
-# Note: pl.read_json() doesn't support URLs directly, so we use requests
-url_cars = "https://raw.githubusercontent.com/byuidatascience/data4missing/master/data-raw/mtcars_missing/mtcars_missing.json"
-response = requests.get(url_cars)
-cars = pl.read_json(BytesIO(response.content))
+cars = pl.read_json('mtcars_missing.json')  # already in your projects/unit2 folder
 
 flights = pl.read_json('flights_missing.json')  # already in your projects/unit2 folder
 ```

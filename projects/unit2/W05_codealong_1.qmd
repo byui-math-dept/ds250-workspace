@@ -22,13 +22,7 @@ LetsPlot.setup_html(isolated_frame=True)
 ```{python}
 # %%
 # Loading data with missing values
-# Note: pl.read_json() doesn't support URLs directly, so we use requests
-import requests
-from io import BytesIO
-
-url = "https://raw.githubusercontent.com/byuidatascience/data4missing/master/data-raw/mtcars_missing/mtcars_missing.json"
-response = requests.get(url)
-cars_json = pl.read_json(BytesIO(response.content))
+cars_json = pl.read_json('mtcars_missing.json')  # already in your projects/unit2 folder
 cars_json
 ```
 

@@ -20,11 +20,11 @@ LetsPlot.setup_html(isolated_frame=True)
 
 ```{python}
 # %%
-url = 'https://github.com/fivethirtyeight/data/raw/master/star-wars-survey/StarWars.csv'
+url = 'StarWars_with_emails.csv'  # already in your projects/unit5 folder (10 junk lines, then the 2 header rows)
 
 # Read messy headers and data
-df_cols = pl.read_csv(url, encoding="latin1", n_rows=1).unpivot()
-df = pl.read_csv(url, encoding="latin1", skip_rows=2, has_header=False)
+df_cols = pl.read_csv(url, encoding="utf8-lossy", skip_rows=10, n_rows=1).unpivot()
+df = pl.read_csv(url, encoding="utf8-lossy", skip_rows=12, has_header=False)
 ```
 
 ```{python}

@@ -14,22 +14,21 @@ https://video.byui.edu/media/t/1_snprp5j2
 import polars as pl
 import numpy as np
 
-url = 'https://github.com/fivethirtyeight/data/raw/master/star-wars-survey/StarWars.csv'
+url = 'StarWars_with_emails.csv'  # already in your projects/unit5 folder (10 junk lines, then the 2 header rows)
 
-# Polars read_csv uses 'encoding' parameter similarly
-# ISO-8859-1 is a common encoding for files with special characters
-df = pl.read_csv(url, encoding='latin1') # 'latin1' is an alias for ISO-8859-1
+# encoding='utf8-lossy' keeps reading when a few characters aren't valid UTF-8
+df = pl.read_csv(url, encoding='utf8-lossy', skip_rows=10)
 ```
 
 ```{python}
 # %%
 # Handling complex headers in Polars
-# 1. Read just the first row to get column names
-df_cols = pl.read_csv(url, encoding='latin1', n_rows=1).unpivot()
+# 1. Skip the 10 junk lines, then read the first header row to get column names
+df_cols = pl.read_csv(url, encoding='utf8-lossy', skip_rows=10, n_rows=1).unpivot()
 
-# 2. Read the data starting from row 2 (skipping the first 2 rows of headers)
+# 2. Read the data after the junk lines and the 2 header rows
 # has_header=False tells Polars to treat the first row after skip_rows as data
-df = pl.read_csv(url, encoding='latin1', skip_rows=2, has_header=False)
+df = pl.read_csv(url, encoding='utf8-lossy', skip_rows=12, has_header=False)
 
 df.head()
 ```

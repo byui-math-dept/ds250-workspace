@@ -21,7 +21,7 @@ SOURCE = "https://raw.githubusercontent.com/byui-math-dept/ds250-workspace/main/
 PROJECTS = Path(__file__).resolve().parent.parent / "projects"
 FILES = {
     "unit1": ["names_year.csv.gz"],
-    "unit2": ["flights_missing.json"],
+    "unit2": ["flights_missing.json", "mtcars_missing.json"],
     "unit3": ["lahmansbaseballdb.sqlite"],
     "unit4": ["dwellings_ml.csv", "dwellings_neighborhoods_ml.csv", "dwellings_denver.csv"],
     "unit5": ["StarWars_with_emails.csv"],
