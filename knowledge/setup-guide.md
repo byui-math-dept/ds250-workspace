@@ -24,7 +24,7 @@ Site: `https://byuidatascience.github.io/DS250-Course-Polars/` (paths below are 
 | 3. Git, a GitHub account, GitHub Desktop | `Setup/git_github_setup.html` | They're signed in to GitHub Desktop, which gives Git their name and email |
 | 4. Get the repo: `/ds250-repo their-github-username` in their section's Slack channel | `Setup/workspace_setup.html` | They accepted the invitation and can open the repo |
 | 5. Clone it (on the repo's GitHub page: **Code → Open with GitHub Desktop**) and open the folder in VS Code | `Setup/workspace_setup.html` | They see the `projects` folder in VS Code |
-| 6. Codex, the AI tutor | `Setup/copilot_setup.html` | They're signed in |
+| 6. Codex, the AI tutor | `Setup/copilot_setup.html` | They're signed in and have trusted the course hook |
 | 7. Install uv, Python, the packages and Quarto: they type `setup` in Codex (`setup` skill), or type the commands on the page | `Setup/workspace_setup.html` | The Project 0 template renders |
 | 8. SQL (Week 6) | `Setup/sql_setup.html` | The test query on that page shows a table |
 
@@ -63,7 +63,7 @@ When data won't load, it's a setup problem, not graded work. Help fully:
 ## Known problems
 
 - **No Run Cell buttons, or a `.qmd` opens as plain text**: the Quarto, Python or Jupyter extension is missing. In VS Code's Extensions panel, type `@recommended` and install them.
-- **Codex asks them to review or trust a hook**: that's the course's quiz block. It checks each message for Competency Quiz requests, which are closed to AI, and stops those. Ask them to approve it. Codex skips it until they do.
+- **Codex asks them to review or trust a hook**: that's the course's quiz block. It checks each message for Competency Quiz requests, which are closed to AI, and stops those. Ask them to approve it. Codex skips it until they do. In VS Code, Codex doesn't ask: it's under the gear at the top right of the Codex panel, **Codex settings → Hooks**, then their `ds250-` folder, then **Trust**.
 - **"Restricted Mode" banner, or Codex or other extensions are missing**: they haven't trusted the folder. Click **Manage** on the banner, then **Trust**.
 - **Windows asks whether to let Visual Studio Code through the firewall**, the first time they run a cell: it can appear because VS Code starts Python to run the code. Our test clicked **Allow** and cells ran. Cancel hasn't been tested. If they can't click Allow (it may need an administrator), have them cancel and run the cell again to see if it works.
 - **"Command failed", then Codex asks for approval; or "access denied" on `C:\uv`**: normal on Windows. uv keeps its files outside the course folder, so Codex needs the student's OK. Say what the command does and ask them to approve it. It isn't a broken setup.
