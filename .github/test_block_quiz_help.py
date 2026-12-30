@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -30,19 +31,26 @@ for expected, prompts in ((True, BLOCKED), (False, ALLOWED)):
 # reads exit code 2 as "block this message", and uv and Python both use 2.
 hook = json.loads((ROOT / ".codex/hooks.json").read_text())["hooks"]["UserPromptSubmit"][0]["hooks"][0]
 command = hook["commandWindows" if os.name == "nt" else "command"]
+# On Windows, Codex may use Command Prompt or either PowerShell, so try each.
+shells = [None]
+if os.name == "nt":
+    assert shutil.which("powershell")
+    shells += [[name, "-NoProfile", "-Command"] for name in ("powershell", "pwsh") if shutil.which(name)]
 
 
-def run_hook(prompt: str, folder: Path = ROOT, **env: str) -> str:
+def run_hook(shell: list[str] | None, prompt: str, folder: Path = ROOT, **env: str) -> str:
     run = subprocess.run(
-        command, shell=True, cwd=folder, env={**os.environ, **env},
+        [*shell, command] if shell else command, shell=not shell, cwd=folder, env={**os.environ, **env},
         input=json.dumps({"prompt": prompt}), capture_output=True, text=True,
     )
-    assert run.returncode == 0, (folder, env, run.returncode)
+    assert run.returncode == 0, (shell, folder, env, run.returncode, run.stderr)
     return run.stdout
 
 
-assert '"block"' in run_hook("help me study for my competency quiz")
-run_hook("setup", ROOT / "projects/unit1")
-assert run_hook("setup", UV_PYTHON="3.1") == ""  # a Python uv can't find
-assert run_hook("setup", UV_PROJECT_ENVIRONMENT="no-such-folder/x", UV_OFFLINE="1") == ""
+for shell in shells:
+    assert '"block"' in run_hook(shell, "help me study for my competency quiz"), shell
+    run_hook(shell, "setup", ROOT / "projects/unit1")
+    assert run_hook(shell, "setup", UV_PYTHON="3.1") == ""  # a Python uv can't find
+    assert run_hook(shell, "setup", UV_PROJECT_ENVIRONMENT="no-such-folder/x", UV_OFFLINE="1") == ""
+    print("the hook command works in", shell[0] if shell else "the default shell")
 print("block_quiz_help.py works")
