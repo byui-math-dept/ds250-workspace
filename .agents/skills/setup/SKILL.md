@@ -17,7 +17,8 @@ For "setup", "/setup", "set up my workspace" or "install uv". Say in one or two 
 4. **Install the rest**: `uv sync --locked`.
 5. **Prove it**: render `projects/project0/P0_template.qmd`, and tell them how to open the report with **Show in Finder** or **Show in Explorer** in GitHub Desktop.
 6. **Check the VS Code extensions.** Python, Jupyter and Quarto are needed to run code cells. Look for `ms-python.python`, `ms-toolsai.jupyter` and `quarto.quarto` in `code --list-extensions`. If `code` isn't found, ask them to look in VS Code's Extensions panel. If one is missing, have them open that panel, type `@recommended` and click **Install** on each.
-7. **Have them quit VS Code completely and reopen it**, so every new terminal finds uv. Setup isn't complete until the report opens and the extensions are there.
+7. **Check that Git knows who they are**: `git config user.name` and `git config user.email`. If either is empty, or `git` isn't found, they skipped part of step 3 in the setup guide. Tell them so kindly, say why it matters (without it, their work and AI reports can't be saved to GitHub), and have them sign in to GitHub Desktop. Signing in fills in both from their GitHub account, so don't ask them to type a name or email. Include the link to the step's page. Check again when they say they're signed in.
+8. **Have them quit VS Code completely and reopen it**, so every new terminal finds uv. Setup isn't complete until the report opens, the extensions are there and Git has their name and email.
 
 If a step fails, use the checks below.
 
@@ -29,6 +30,7 @@ If a step fails, use the checks below.
    |---|---|---|
    | Right folder | list the files | `pyproject.toml` and `projects/` are there |
    | uv | `uv --version` | a version number |
+   | Git name and email | `git config user.name` and `git config user.email` | both show something; if not, use step 7 above |
    | Python and packages | `uv sync --locked` | finishes without an error |
    | Python version | `uv run python --version` | 3.14 |
    | Course packages | `uv run python -c "import polars, lets_plot, sklearn"` | no error |
@@ -46,4 +48,4 @@ If two fixes haven't worked, stop. Write a short Slack message for them to post:
 
 Git and GitHub problems: use the `fix-git` skill. If the checks pass, or the error comes from the student's own code, it isn't setup: use the `debug-with-me` skill and the task's light.
 
-Done when the Project 0 report renders, or they have that message.
+Done when the Project 0 report renders and Git has their name and email, or they have that message.
