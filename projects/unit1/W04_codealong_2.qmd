@@ -1,0 +1,515 @@
+## W04.1 - U1 (Week B) - Class Code (Polars)
+
+### Below is the video for the class code walkthrough.
+[Video]()
+
+
+```{=html}
+https://video.byui.edu/media/t/1_t2zr0mv6
+```
+
+### Below is the code from the video so you can follow along.
+
+```{python}
+# import the usual libraries
+import polars as pl
+import numpy as np
+from lets_plot import *
+
+LetsPlot.setup_html(isolated_frame=True, no_js=True)
+```
+
+```{python}
+# %%
+# read in url to df
+url = 'names_year.csv.gz'  # already in your projects/unit1 folder
+# Use infer_schema_length=None to scan the entire file for type inference
+# This prevents "remaining bytes non-empty" errors from mixed numeric types
+df = pl.read_csv(url, infer_schema_length=None)
+# %%
+df.tail(5)
+```
+
+```{python}
+# %%
+# how to confirm you got all the info
+# what is unique do, what does size do
+# df['name'].n_unique()           # count unique values
+# df['name'].len()                 # total number of values (including duplicates)
+df.select('name').describe()
+```
+
+```{python}
+# %%
+# how to use query with aggregation min, max, size
+# In Polars, we use .filter() instead of .query()
+df.filter(pl.col('name') == "John").select(pl.col('year').unique().min()).item()
+```
+
+```{python}
+# %%
+df.filter(pl.col('name') == "John").select(pl.col('year').unique().max()).item()
+```
+
+```{python}
+# %%
+# n_unique() is a fast way to get the size of unique values
+df.filter(pl.col('name') == "John").select(pl.col('year').n_unique()).item()
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+# Find how many unique years the name "Mary" appears in the dataset
+
+df.filter(pl.col('name') == "____").select(pl.col('year').______()).item()
+```
+
+```{python}
+# %%
+# Filtering for multiple values using .is_in()
+# Instead of chaining many OR conditions, use .is_in() with a list
+names_to_find = ["John", "Mary", "Paul"]
+
+df.filter(pl.col('name').is_in(names_to_find)).head()
+```
+
+```{python}
+# %%
+# Compare: Without .is_in() you'd need verbose OR conditions
+df.filter(
+    (pl.col('name') == "John") |
+    (pl.col('name') == "Mary") |
+    (pl.col('name') == "Paul")
+).tail()
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Filter for names in this list: ["Emma", "Sophia", "Olivia"]
+# Then count how many total rows match
+
+name_list = ["Emma", "Sophia", "Olivia"]
+df.filter(pl.col('name').______(______)).select(pl.len()).item()
+```
+
+```{python}
+# %%
+# ========================================
+# CREATING COLUMNS FROM MULTIPLE COLUMNS
+# ========================================
+# This is preparation for Unit 1 Task 3!
+
+# Sometimes we need to combine multiple columns into one
+# Example: Sum births across multiple states
+
+# Create a column summing Utah and Idaho births
+df_two_states = (df
+    .filter(pl.col('name') == 'Brigham')
+    .with_columns(
+        (pl.col('UT') + pl.col('ID')).alias('UT_ID_total')
+    )
+    .select(['name', 'year', 'UT', 'ID', 'UT_ID_total', 'Total'])
+)
+
+df_two_states.head(10)
+```
+
+```{python}
+# %%
+# We can sum across as many columns as we want
+df_western = (df
+    .filter(pl.col('name') == 'Emma')
+    .with_columns(
+        (pl.col('UT') + pl.col('ID') + pl.col('CA') + pl.col('WA')).alias('western_total')
+    )
+    .select(['name', 'year', 'UT', 'ID', 'CA', 'WA', 'western_total'])
+)
+
+df_western.head()
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# For the name "John", create a column summing TX, FL, and NY
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+df_john = (df
+    .filter(pl.col('name') == '____')
+    .with_columns(
+        (pl.col('____') + pl.col('____') + pl.col('____')).alias('big_states')
+    )
+    .select(['name', 'year', 'TX', 'FL', 'NY', 'big_states'])
+)
+
+df_john.head()
+```
+
+```{python}
+# %%
+# ========================================
+# CALCULATING PROPORTIONS ROW-BY-ROW
+# ========================================
+
+# Earlier (line 172-178) we calculated ONE proportion using .item()
+# But what if we need a proportion for EVERY row/year?
+
+# Example: What proportion of Brigham births were in UT+ID each year?
+df_brigham_prop = (df
+    .filter(pl.col('name') == 'Brigham')
+    .with_columns([
+        # First, create the sum column
+        (pl.col('ID') + pl.col('UT')).alias('ID_UT_total'),
+        # Then, calculate proportion of Total
+        ((pl.col('ID') + pl.col('UT')) / pl.col('Total')).alias('ID_UT_proportion')
+    ])
+    .select(['name', 'year', 'ID', 'UT', 'ID_UT_total', 'Total', 'ID_UT_proportion'])
+)
+
+df_brigham_prop.tail(10)
+```
+
+```{python}
+# %%
+# We can also format proportions as percentages
+df_brigham_pct = df_brigham_prop.with_columns(
+    (pl.col('ID_UT_proportion') * 100).round(2).alias('ID_UT_percent')
+)
+
+df_brigham_pct.head()
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# For the name "Emma", calculate what proportion of births were in CA each year
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+df_emma_ca = (df
+    .filter(pl.col('name') == '____')
+    .with_columns(
+        (pl.col('____') / pl.col('____')).alias('ca_proportion')
+    )
+    .select(['name', 'year', 'CA', 'Total', 'ca_proportion'])
+)
+
+df_emma_ca.head()
+```
+
+```{python}
+# %%
+# ========================================
+# SUMMING ACROSS MANY COLUMNS
+# ========================================
+# What if we need to sum 50+ columns? Don't type them all!
+
+# Step 1: Find all state columns (2-letter uppercase codes)
+state_cols = [col for col in df.columns if len(col) == 2 and col.isupper()]
+print(f"Found {len(state_cols)} state columns")
+print(f"First 10: {state_cols[:10]}")
+```
+
+```{python}
+# %%
+# Step 2: Sum across all those columns using pl.sum_horizontal()
+df_david_validation = (df
+    .filter(pl.col('name') == 'David')
+    .with_columns(
+        pl.sum_horizontal([pl.col(c) for c in state_cols]).alias('states_sum')
+    )
+    .select(['name', 'year', 'Total', 'states_sum'])
+)
+
+df_david_validation.head()
+```
+
+```{python}
+# %%
+# Step 3: Check if our sum matches the Total column
+# This is data validation - making sure the data is correct!
+df_validation_check = df_david_validation.with_columns(
+    (pl.col('Total') == pl.col('states_sum')).alias('matches')
+)
+
+# See if there are any years where they DON'T match
+df_validation_check.filter(pl.col('matches') == False)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Do the same validation for the name "Mary"
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+state_cols = [col for col in df.columns if len(col) == 2 and col.isupper()]
+
+df_mary_validation = (df
+    .filter(pl.col('name') == '____')
+    .with_columns(
+        pl.sum_horizontal([pl.col(c) for c in state_cols]).alias('states_sum')
+    )
+    .select(['name', 'year', 'Total', 'states_sum'])
+    .with_columns(
+        (pl.col('Total') == pl.col('states_sum')).alias('matches')
+    )
+)
+
+# Check for mismatches
+df_mary_validation.filter(pl.col('____') == False)
+```
+
+```{python}
+# %%
+# additional examples
+# In Polars, we use .filter() instead of boolean indexing
+# Note: No .reset_index() needed since Polars doesn't use row indexes
+# df.filter(pl.col('name') == 'John')
+
+# %%
+# Better Visuals: Formatting Axes
+# Use scale_x_continuous(format='d') to prevent years from showing decimals (e.g. 1980.5)
+df_liam = df.filter(pl.col('name') == "Liam")
+
+(ggplot(df_liam, aes(x='year', y='Total')) +
+    geom_line() +
+    scale_x_continuous(format='d') + # Forces 'integer' format for years
+    labs(title="Liam Usage Over Time")
+)
+```
+
+```{python}
+# %%
+# Calculating Ratios (Proportions)
+# To compare two numbers, extract them as scalars using .item()
+total_john = df.filter(pl.col('name') == "John").select(pl.col('Total').sum()).item()
+total_all = df.select(pl.col('Total').sum()).item()
+
+proportion = total_john / total_all
+print(f"John accounts for {proportion:.2%} of all births in this dataset.")
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Calculate what percentage of all births the name "Mary" accounts for.
+
+count_mary = df.filter(pl.col('name') == "____").select(pl.col('Total').____()).item()
+count_total = df.select(pl.col('Total').____()).item()
+
+percent_mary = ______ / ______
+print(f"Mary accounts for {percent_mary:.2%} of births.")
+```
+
+```{python}
+# %%
+# String operations in Polars
+# The .str accessor provides methods for working with text data
+
+# Convert names to lowercase
+df.select(pl.col('name').str.to_lowercase()).head()
+```
+
+```{python}
+# %%
+# Check if name contains a substring (case-insensitive search)
+df.filter(pl.col('name').str.to_lowercase().str.contains('mar')).head()
+```
+
+```{python}
+# %%
+# Get the length of each name
+df.with_columns(
+    pl.col('name').str.len_chars().alias('name_length')
+).select(['name', 'name_length']).tail()
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+# Filter for names that START with "J" (use .str.starts_with())
+
+df.filter(pl.col('name').str.starts_with("____")).head()
+```
+
+```{python}
+# %%
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+```
+
+```{python}
+# %%
+# ========================================
+# ANSWER KEY - YOUR TURN Exercises
+# ========================================
+# Scroll back up to try the exercises before looking at these answers!
+```
+
+```{python}
+# %%
+# Exercise 1: Unique years for "Mary"
+df.filter(pl.col('name') == "Mary").select(pl.col('year').n_unique()).item()
+```
+
+```{python}
+# %%
+# Exercise 2: Filter for multiple names using .is_in()
+name_list = ["Emma", "Sophia", "Olivia"]
+df.filter(pl.col('name').is_in(name_list)).select(pl.len()).item()
+```
+
+```{python}
+# %%
+# Exercise 3: Column arithmetic - summing TX, FL, NY for John
+df_john = (df
+    .filter(pl.col('name') == 'John')
+    .with_columns(
+        (pl.col('TX') + pl.col('FL') + pl.col('NY')).alias('big_states')
+    )
+    .select(['name', 'year', 'TX', 'FL', 'NY', 'big_states'])
+)
+
+df_john.head()
+```
+
+```{python}
+# %%
+# Exercise 4: Row-wise proportion - Emma CA proportion
+df_emma_ca = (df
+    .filter(pl.col('name') == 'Emma')
+    .with_columns(
+        (pl.col('CA') / pl.col('Total')).alias('ca_proportion')
+    )
+    .select(['name', 'year', 'CA', 'Total', 'ca_proportion'])
+)
+
+df_emma_ca.head()
+```
+
+```{python}
+# %%
+# Exercise 5: Horizontal summing - Mary validation
+state_cols = [col for col in df.columns if len(col) == 2 and col.isupper()]
+
+df_mary_validation = (df
+    .filter(pl.col('name') == 'Mary')
+    .with_columns(
+        pl.sum_horizontal([pl.col(c) for c in state_cols]).alias('states_sum')
+    )
+    .select(['name', 'year', 'Total', 'states_sum'])
+    .with_columns(
+        (pl.col('Total') == pl.col('states_sum')).alias('matches')
+    )
+)
+
+# Check for mismatches
+df_mary_validation.filter(pl.col('matches') == False)
+```
+
+```{python}
+# %%
+# Exercise 6: Filter for names starting with "J"
+df.filter(pl.col('name').str.starts_with("J")).head()
+```

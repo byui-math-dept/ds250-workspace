@@ -1,0 +1,70 @@
+## Feature Selection & Importance Workflow
+
+### 1. Initial Feature Screening
+- Remove obvious data issues (missingness, leakage, low variance, primary keys).
+- Examine feature distributions and apply transformations where needed:
+  - Log / Box-Cox for skewed variables
+  - Scaling (e.g., standardization or normalization)
+- Encode categorical variables (e.g., one-hot encoding).
+
+### 2. Correlation Filtering
+- Compute pairwise correlations between features.
+- Remove one of two highly correlated features (x values) (e.g., |r| > 0.8–0.9), 
+    keeping:
+        - The more interpretable feature, or
+        - The one more correlated with the target.
+
+> Goal: Reduce redundancy and bias in built-in importance.
+
+### 3. Baseline Model + Built-in Feature Importance
+- Train an initial model (e.g., linear model, random forest, gradient boosting).
+- Extract built-in feature importance:
+  - Linear models → coefficients
+  - Tree-based models → split/gain importance
+- Rank features by importance.
+
+### 4. Iterative Feature Selection
+- Train multiple models using:
+  - All features
+  - Top N features (e.g., top 10, 20, 50)
+  - Threshold-based subsets
+- Evaluate performance (cross-validation).
+- Identify a “sweet spot” balancing:
+  - Performance
+  - Simplicity
+  - Stability
+
+> Built-in importance is used here as a **model-guided selection tool**.
+
+### 5. Hyperparameter Tuning (you will learn this in CSE450)
+- Tune the selected model using the reduced feature set.
+- Use cross-validation to avoid overfitting.
+
+### 6. Permutation Importance (Post-Selection Validation)
+- Compute permutation importance on the **final tuned model**:
+  - Shuffle one feature at a time
+  - Measure performance drop
+- Interpret results:
+  - Large drop → model truly relies on feature
+  - Small/no drop → feature may be redundant or unused
+  - Compare with built-in importance to identify discrepancies.
+- (optional) Do another round of feature selection based on permutation importance insights.
+
+> Permutation importance is a **model-agnostic reality check**.
+
+### 7. Final Diagnostics
+- Check for:
+  - Remaining correlated features (can dilute permutation importance)
+  - Stability across folds or resamples
+- Optionally:
+  - Remove weak features and re-evaluate performance
+
+---
+
+## Key Takeaways
+
+- **Built-in importance** → what the model *can use* (structure-dependent, faster, biased).
+- **Permutation importance** → what the model *actually uses* (performance-based, more robust).
+- Proper preprocessing (scaling, encoding, correlation filtering) reduces bias in built-in methods.
+- Best practice:  
+  **Use built-in importance for selection → permutation importance for validation.**

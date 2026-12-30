@@ -49,7 +49,7 @@ Every unit's data is already in the workspace, next to its templates. Nothing ne
 | Unit | File in `projects/unitN/` | Loads with |
 |---|---|---|
 | 1 | `names_year.csv.gz` | `pl.read_csv` (it opens the compressed file as it is) |
-| 2 | `flights_missing.json` | `pl.read_json` |
+| 2 | `flights_missing.json`; `mtcars_missing.json` (Code-A-Longs) | `pl.read_json` |
 | 3 | `lahmansbaseballdb.sqlite` | `sqlite3.connect`, then `pl.read_database` |
 | 4 | `dwellings_ml.csv`; optional `dwellings_neighborhoods_ml.csv`, `dwellings_denver.csv` | `pl.read_csv` |
 | 5 | `StarWars_with_emails.csv` | `pl.read_csv` with `encoding="utf8-lossy"` |

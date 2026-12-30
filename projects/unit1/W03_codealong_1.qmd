@@ -1,0 +1,438 @@
+## W03.2 - U1 (Week A) - Class Code (Polars)
+
+### Below is the video for the class code walkthrough.
+[Video]()
+
+```{=html}
+https://video.byui.edu/media/t/1_xjfk8mk2
+```
+
+### Introduction to data visualization with line plots, reference marks, and multi-series charts.
+
+```{python}
+# import the usual libraries
+import polars as pl
+import numpy as np
+from lets_plot import *
+
+LetsPlot.setup_html(isolated_frame=True)
+```
+
+```{python}
+# %%
+# Read in the names dataset
+url = 'names_year.csv.gz'  # already in your projects/unit1 folder
+df = pl.read_csv(url, infer_schema_length=None)
+df.head()
+```
+
+```{python}
+# %%
+# ========================================
+# BASIC LINE PLOT
+# ========================================
+# Line plots are perfect for showing trends over time
+
+# Example: Plot the usage of 'Emma' over time
+df_emma = df.filter(pl.col('name') == 'Emma')
+
+(ggplot(df_emma, aes(x='year', y='Total')) +
+    geom_line(size=1, color='#4682B4') +
+    labs(
+        title="Usage of the name 'Emma' over time",
+        x="Year",
+        y="Number of Babies"
+    ) +
+    scale_x_continuous(format='d')  # Remove decimals from years
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Create a line plot showing the usage of 'Liam' over time
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+df_liam = df.filter(pl.col('____') == '____')
+
+(ggplot(df_liam, aes(x='____', y='____')) +
+    geom_line(size=1, color='#006400') +
+    labs(title="Usage of 'Liam' over time", x="Year", y="Babies") +
+    scale_x_continuous(format='d')
+)
+```
+
+```{python}
+# %%
+# ========================================
+# ADDING REFERENCE LINES
+# ========================================
+# Use geom_vline() to add vertical reference lines
+# This is useful for marking specific events (like birth years or movie releases)
+
+# Example: Mark the year 2000 on the Emma chart
+(ggplot(df_emma, aes(x='year', y='Total')) +
+    geom_line(size=1, color='#4682B4') + # steelblue hex color
+    geom_vline(xintercept=2000, linetype='dashed', color='red') +
+    labs(
+        title="Usage of 'Emma' with year 2000 marked",
+        x="Year",
+        y="Number of Babies"
+    ) +
+    scale_x_continuous(format='d')
+)
+```
+
+```{python}
+# %%
+# Add a text label to explain the reference line
+# Use geom_text() to add labels at specific coordinates
+(ggplot(df_emma, aes(x='year', y='Total')) +
+    geom_line(size=1, color='#4682B4') + # steelblue hex color
+    geom_vline(xintercept=2000, linetype='dashed', color='red') +
+    geom_text(x=2000, y=20000, label='Year 2000', color='red', d=-0.1) +
+    labs(
+        title="Usage of 'Emma' with labeled reference line",
+        x="Year",
+        y="Number of Babies"
+    ) +
+    scale_x_continuous(format='d')
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Plot 'Sophia' and add a vertical line at year 1995 with a label
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+df_sophia = df.filter(pl.col('name') == 'Sophia')
+
+(ggplot(df_sophia, aes(x='year', y='Total')) +
+    geom_line(size=1, color='purple') +
+    geom_vline(xintercept=______, linetype='dashed', color='orange') +
+    geom_text(x=______, y=15000, label='______', color='orange', hjust=-0.1) +
+    labs(title="Sophia with reference line", x="Year", y="Babies") +
+    scale_x_continuous(format='d')
+)
+```
+
+```{python}
+# %%
+# ========================================
+# PRACTICAL EXAMPLE: MOVIE INFLUENCE
+# ========================================
+# Let's see if the movie "Frozen" (2013) affected the name "Elsa"
+
+# Filter for Elsa and focus on recent years
+df_elsa = (df
+    .filter(pl.col('name') == 'Elsa')
+    .filter((pl.col('year') >= 2000) & (pl.col('year') <= 2020))
+)
+
+# Plot with the movie release year marked
+movie_year = 2013
+(ggplot(df_elsa, aes(x='year', y='Total')) +
+    geom_line(size=1.5, color='#87CEEB') +
+    geom_vline(xintercept=movie_year, linetype='dashed', color='#6A5ACD', size=1) +
+    geom_text(x=movie_year, y=max(df_elsa['Total']) * 0.9,
+              label='Frozen Released', color='#6A5ACD', hjust=-0.1) +
+    labs(
+        title="The name 'Elsa' before and after Frozen (2013)",
+        x="Year",
+        y="Number of Babies"
+    ) +
+    scale_x_continuous(format='d')
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Choose a movie and a unique name from that movie
+# Plot the name usage around the movie release year
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+# Example: 'Ariel' and The Little Mermaid (1989)
+movie_name = 'Ariel'
+movie_release = 1989
+
+df_movie = (df
+    .filter(pl.col('name') == movie_name)
+    .filter((pl.col('year') >= ______) & (pl.col('year') <= ______))
+)
+
+(ggplot(df_movie, aes(x='year', y='Total')) +
+    geom_line(size=1.5, color='#FF6F61') +
+    geom_vline(xintercept=______, linetype='dashed', color='#8B1E1E') +
+    geom_text(x=______, y=max(df_movie['Total']) * 0.8,
+              label='______', color='#8B1E1E', hjust=-0.1) +
+    labs(title=f"'{movie_name}' around movie release", x="Year", y="Babies") +
+    scale_x_continuous(format='d')
+)
+```
+
+```{python}
+# %%
+# ========================================
+# MULTI-SERIES LINE PLOTS
+# ========================================
+# Compare multiple names on one chart using color grouping
+
+# Example: Compare 'Emma', 'Olivia', and 'Sophia' from 1990-2015
+names_to_compare = ['Emma', 'Olivia', 'Sophia']
+
+df_comparison = (df
+    .filter(pl.col('name').is_in(names_to_compare))
+    .filter((pl.col('year') >= 1990) & (pl.col('year') <= 2015))
+)
+
+# The color='name' aesthetic creates a separate line for each name
+(ggplot(df_comparison, aes(x='year', y='Total', color='name')) +
+    geom_line(size=1.2) +
+    scale_x_continuous(format='d') +
+    labs(
+        title="Popular Girl Names (1990-2015)",
+        x="Year",
+        y="Number of Babies"
+    )
+)
+```
+
+```{python}
+# %%
+# You can customize the colors if you want
+# Use scale_color_manual() to specify exact colors
+(ggplot(df_comparison, aes(x='year', y='Total', color='name')) +
+    geom_line(size=1.2) +
+    scale_color_manual(values=['#4682B4', '#FF6F61', '#6A5ACD']) +
+    scale_x_continuous(format='d') +
+    labs(
+        title="Popular Girl Names with Custom Colors",
+        x="Year",
+        y="Number of Babies"
+    )
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Compare three boy names of your choice from 1950-2000
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+my_boy_names = ['____', '____', '____']  # Choose three names!
+
+df_boys = (df
+    .filter(pl.col('name').is_in(______))
+    .filter((pl.col('year') >= ______) & (pl.col('year') <= ______))
+)
+
+(ggplot(df_boys, aes(x='year', y='Total', color='____')) +
+    geom_line(size=1.2) +
+    scale_x_continuous(format='d') +
+    labs(title="Boy Name Comparison", x="Year", y="Babies")
+)
+```
+
+```{python}
+# %%
+# ========================================
+# BIBLICAL NAMES ANALYSIS
+# ========================================
+# Compare Mary, Martha, Peter, and Paul from 1920-2000
+
+biblical_names = ['Mary', 'Martha', 'Peter', 'Paul']
+
+df_biblical = (df
+    .filter(pl.col('name').is_in(biblical_names))
+    .filter((pl.col('year') >= 1920) & (pl.col('year') <= 2000))
+)
+
+(ggplot(df_biblical, aes(x='year', y='Total', color='name')) +
+    geom_line(size=1.2) +
+    scale_x_continuous(format='d') +
+    labs(
+        title="Biblical Name Trends (1920-2000)",
+        x="Year",
+        y="Number of Babies"
+    )
+)
+```
+
+```{python}
+# %%
+# Observations from the chart:
+# - Mary was by far the most popular biblical name, especially in the 1940s-1950s
+# - All four names show declining trends after the 1960s
+# - Peter and Paul had moderate popularity compared to Mary
+# - Martha remained the least common throughout the period
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Create a multi-series plot for any theme you choose
+# Examples: presidential names, nature names, color names, etc.
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+theme_names = ['____', '____', '____', '____']  # Your themed names
+start_year = ______
+end_year = ______
+
+df_theme = (df
+    .filter(pl.col('name').is_in(______))
+    .filter((pl.col('year') >= ______) & (pl.col('year') <= ______))
+)
+
+(ggplot(df_theme, aes(x='year', y='Total', color='____')) +
+    geom_line(size=1.2) +
+    scale_x_continuous(format='d') +
+    labs(title="____", x="Year", y="Babies")
+)
+```
+
+```{python}
+# %%
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+```
+
+```{python}
+# %%
+# ========================================
+# ANSWER KEY - YOUR TURN Exercises
+# ========================================
+# Scroll back up to try the exercises before looking at these answers!
+```
+
+```{python}
+# %%
+# Exercise 1: Line plot for 'Liam'
+df_liam = df.filter(pl.col('name') == 'Liam')
+
+(ggplot(df_liam, aes(x='year', y='Total')) +
+    geom_line(size=1, color='darkgreen') +
+    labs(title="Usage of 'Liam' over time", x="Year", y="Babies") +
+    scale_x_continuous(format='d')
+)
+```
+
+```{python}
+# %%
+# Exercise 2: Sophia with reference line at 1995
+df_sophia = df.filter(pl.col('name') == 'Sophia')
+
+(ggplot(df_sophia, aes(x='year', y='Total')) +
+    geom_line(size=1, color='#6A5ACD') +
+    geom_vline(xintercept=1995, linetype='dashed', color='orange') +
+    geom_text(x=1995, y=15000, label='Year 1995', color='orange', hjust=-0.1) +
+    labs(title="Sophia with reference line", x="Year", y="Babies") +
+    scale_x_continuous(format='d')
+)
+```
+
+```{python}
+# %%
+# Exercise 3: Ariel and The Little Mermaid
+movie_name = 'Ariel'
+movie_release = 1989
+
+df_movie = (df
+    .filter(pl.col('name') == movie_name)
+    .filter((pl.col('year') >= 1980) & (pl.col('year') <= 2000))
+)
+
+(ggplot(df_movie, aes(x='year', y='Total')) +
+    geom_line(size=1.5, color='#FF6F61') +
+    geom_vline(xintercept=movie_release, linetype='dashed', color='#8B1E1E') +
+    geom_text(x=movie_release, y=max(df_movie['Total']) * 0.8,
+              label='Little Mermaid', color='#8B1E1E', hjust=-0.1) +
+    labs(title=f"'{movie_name}' around movie release", x="Year", y="Babies") +
+    scale_x_continuous(format='d')
+)
+```
+
+```{python}
+# %%
+# Exercise 4: Compare three boy names
+my_boy_names = ['Michael', 'James', 'Robert']
+
+df_boys = (df
+    .filter(pl.col('name').is_in(my_boy_names))
+    .filter((pl.col('year') >= 1950) & (pl.col('year') <= 2000))
+)
+
+(ggplot(df_boys, aes(x='year', y='Total', color='name')) +
+    geom_line(size=1.2) +
+    scale_x_continuous(format='d') +
+    labs(title="Boy Name Comparison", x="Year", y="Babies")
+)
+```
+
+```{python}
+# %%
+# Exercise 5: Themed names example (Presidential names)
+theme_names = ['Lincoln', 'Jefferson', 'Madison', 'Kennedy']
+start_year = 1920
+end_year = 2015
+
+df_theme = (df
+    .filter(pl.col('name').is_in(theme_names))
+    .filter((pl.col('year') >= start_year) & (pl.col('year') <= end_year))
+)
+
+(ggplot(df_theme, aes(x='year', y='Total', color='name')) +
+    geom_line(size=1.2) +
+    scale_x_continuous(format='d') +
+    labs(title="Presidential Names Over Time", x="Year", y="Babies")
+)
+```

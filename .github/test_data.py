@@ -14,6 +14,7 @@ from get_data import FILES  # noqa: E402
 EXPECTED = {
     "names_year.csv.gz": 640295,
     "flights_missing.json": 924,
+    "mtcars_missing.json": 32,
     "lahmansbaseballdb.sqlite": 29,
     "dwellings_ml.csv": 22913,
     "dwellings_neighborhoods_ml.csv": 22913,

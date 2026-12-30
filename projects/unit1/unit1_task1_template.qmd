@@ -47,11 +47,6 @@ __What was the earliest year that the name ‘Felisha’ was used?__
 
 _type your results and analysis here_
 
-_AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
-
 ```{python}
 # Q1
 
@@ -64,11 +59,6 @@ _AI use reflection_
 __What year had the most babies named 'David'? How many babies were named 'David' that year?__
 
 _type your results and analysis here_
-
-_AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
 
 ```{python}
 # Q2
@@ -83,11 +73,6 @@ __What year did your name hit its peak? How many babies were named your name in 
 
 _type your results and analysis here_
 
-_AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
-
 ```{python}
 # Q3
 
@@ -100,16 +85,20 @@ __In the most recent year, what was the most common female name in Utah?__
 
 _type your results and analysis here_
 
-_AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
-
 ```{python}
 # Q4
 
 
 ```
 
+## AI use reflection
 
----
+_In the Codex chat you used for this task, type "Report my AI use for this task." Paste its summary here. If you used more than one chat, do this in each one. If you used any other AI tool, say which one and what for. If you didn't use AI, say so._
+
+_This also saves the whole chat in your repo's `ai-logs/` folder and pushes it to GitHub. If Codex can't push it, use GitHub Desktop. Your teacher and TA can read it, so keep personal things out of your course chats._
+
+_The summary isn't graded, but the task's stoplight still applies. See the syllabus for details._
+
+_paste your AI use summary here_
+
+**My comments:** _Do you agree with how it classified your AI use? How did using AI impact your learning?_

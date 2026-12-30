@@ -1,0 +1,93 @@
+## W09.1 - P4 (Week A) - Class Code (Polars)
+
+### Below is the video for the class code walkthrough.
+[Video]()
+
+```{=html}
+https://video.byui.edu/media/t/1_lgyzox84
+```
+
+### Introduction to the functions you will be learning in this unit. Below is the code used in the video so you can follow along.
+
+```{python}
+# %%
+# libraries
+import polars as pl
+import polars.selectors as cs
+import numpy as np
+from lets_plot import *
+
+LetsPlot.setup_html(isolated_frame=True)
+```
+
+```{python}
+# %%
+# load data
+dwellings_ml = pl.read_csv("dwellings_ml.csv")  # already in your projects/unit4 folder
+dwellings_neighborhoods_ml = pl.read_csv("dwellings_neighborhoods_ml.csv")  # already in your projects/unit4 folder
+```
+
+```{python}
+# %%
+# POWER TOOL: Joining datasets for ML
+# Sometimes features are split across files. We can join them using a common column (like 'parcel')
+dwellings_full = dwellings_ml.join(dwellings_neighborhoods_ml, on='parcel')
+
+# Observe how the column count increased
+print(f"Original columns: {dwellings_ml.width}")
+print(f"Full columns: {dwellings_full.width}")
+```
+
+```{python}
+# In Polars, we use .select() for column filtering and .sample() works similarly
+h_subset = dwellings_full.select([
+    'livearea', 'finbsmnt', 'basement',
+    'nocars', 'numbdrm', 'numbaths', 'before1980',
+    'stories', 'yrbuilt'
+]).sample(n=500)
+```
+
+```{python}
+# Dropping nulls in specific columns
+h_subset = h_subset.drop_nulls(subset=['livearea', 'finbsmnt', 'before1980', 'basement'])
+```
+
+```{python}
+# Cast before1980 to string for categorical coloring (lets_plot reads Polars directly)
+h_subset = h_subset.with_columns(pl.col('before1980').cast(pl.String))
+
+# Visual Tip: Using 'alpha' for Overplotting
+# When you have many dots, alpha makes them transparent so you can see where they 'pile up'
+(ggplot(h_subset, aes(x='livearea', y='finbsmnt', color='before1980'))
+    + geom_point(alpha=0.4) # 40% opaque
+    + scale_x_continuous(format='d') # Keeping axes clean
+    + labs(title="Living Area vs Basement (with transparency)")
+)
+```
+
+```{python}
+# %%
+# Polars correlation matrix is a DataFrame itself
+numeric = h_subset.drop('before1980')
+
+# corr() drops the variable names, so add them back as an 'index' column
+corr = numeric.corr().with_columns(pl.Series('index', numeric.columns))
+```
+
+```{python}
+# %%
+# Unpivot (melt) the correlation matrix for plotting
+corr_melted = corr.unpivot(index='index', variable_name='variable', value_name='value')
+
+# Format correlation values to 2 decimal places for the tile labels
+corr_melted = corr_melted.with_columns(
+    pl.col('value').map_elements(lambda x: f'{x:.2f}', return_dtype=pl.String)
+)
+
+(ggplot(corr_melted, aes(x='index', y='variable', fill='value'))
+    + geom_tile()
+        + geom_text(aes(label='value'), color='white', size=6) 
+    
+    + scale_fill_brewer(palette='RdYlBu')
+)
+```
