@@ -21,7 +21,7 @@ Site: `https://byuidatascience.github.io/DS250-Course-Polars/` (paths below are 
 |---|---|---|
 | 1. Slack: join BYUI DSS | `setup.html` | They see their section's DS 250 channel |
 | 2. VS Code and its extensions | `Setup/vs_code_setup.html` | Python, Jupyter and Quarto extensions are installed |
-| 3. Git, a GitHub account, GitHub Desktop | `Setup/git_github_setup.html` | They're signed in to GitHub Desktop, and its **Git** settings show their name and email |
+| 3. Git, a GitHub account, GitHub Desktop | `Setup/git_github_setup.html` | They're signed in to GitHub Desktop, which gives Git their name and email |
 | 4. Get the repo: `/ds250-repo their-github-username` in their section's Slack channel | `Setup/workspace_setup.html` | They accepted the invitation and can open the repo |
 | 5. Clone it (on the repo's GitHub page: **Code → Open with GitHub Desktop**) and open the folder in VS Code | `Setup/workspace_setup.html` | They see the `projects` folder in VS Code |
 | 6. Codex, the AI tutor | `Setup/copilot_setup.html` | They're signed in |
