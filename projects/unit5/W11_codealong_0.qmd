@@ -1,0 +1,160 @@
+## W11.1 - P5 (Week A) - Class Code (Polars)
+
+### Below is the video for the class code walkthrough.
+[Video]()
+
+```{=html}
+https://video.byui.edu/media/t/1_snprp5j2
+```
+
+### Introduction to the functions you will be learning in this unit. Below is the code used in the video so you can follow along.
+
+```{python}
+# %%
+import polars as pl
+import numpy as np
+
+url = 'StarWars_with_emails.csv'  # already in your projects/unit5 folder (10 junk lines, then the 2 header rows)
+
+# encoding='utf8-lossy' keeps reading when a few characters aren't valid UTF-8
+df = pl.read_csv(url, encoding='utf8-lossy', skip_rows=10)
+```
+
+```{python}
+# %%
+# Handling complex headers in Polars
+# 1. Skip the 10 junk lines, then read the first header row to get column names
+df_cols = pl.read_csv(url, encoding='utf8-lossy', skip_rows=10, n_rows=1).unpivot()
+
+# 2. Read the data after the junk lines and the 2 header rows
+# has_header=False tells Polars to treat the first row after skip_rows as data
+df = pl.read_csv(url, encoding='utf8-lossy', skip_rows=12, has_header=False)
+
+df.head()
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# How many unique header labels are in df_cols? (use .n_unique())
+
+df_cols.select(pl.col('variable').______()).item()
+```
+
+```{python}
+# %%
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+```
+
+```{python}
+# %%
+# ========================================
+# ANSWER KEY - YOUR TURN Exercises
+# ========================================
+# Scroll back up to try the exercises before looking at these answers!
+```
+
+```{python}
+# %%
+# Exercise 1: Unique header labels in df_cols
+df_cols.select(pl.col('variable').n_unique()).item()
+```

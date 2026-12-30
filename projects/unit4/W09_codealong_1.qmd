@@ -1,0 +1,205 @@
+## W09.2 - P4 (Week A) - Class Code (Polars)
+
+### Below is the video for the class code walkthrough.
+[Video]()
+
+```{=html}
+https://video.byui.edu/media/t/1_5ttawe1e
+```
+
+```{python}
+# %%
+# libraries
+import polars as pl
+import polars.selectors as cs
+from sklearn.model_selection import train_test_split
+```
+
+```{python}
+# %%
+# load data
+dwellings_ml = pl.read_csv("dwellings_ml.csv")  # already in your projects/unit4 folder
+```
+
+```{python}
+# %%
+# Details
+
+# The state of Colorado has a large portion of their residential dwelling data that is
+# missing the year built and they would like you to build a predictive model that can
+# classify if a house is built pre 1980.  They would also like you to build a model that
+# predicts (regression) the actual age of each home.
+
+# Questions|Tasks
+
+# See Project 4 in Course Material
+```
+
+```{python}
+# %%
+## Now predict before 1980
+# In Polars, we can use selectors to drop columns matching a regex
+# Dropping columns that match the regex 'before1980|yrbuilt|parcel'
+# scikit-learn now accepts Polars DataFrames directly
+X_pred = dwellings_ml.drop(cs.matches('before1980|yrbuilt|parcel'))
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Confirm the target column was removed from features (should be False)
+
+"before1980" in X_pred.____
+```
+
+```{python}
+# Selecting the target column using regex
+y_pred = dwellings_ml.select(cs.matches("before1980"))
+```
+
+```{python}
+# Scikit-learn accepts Polars, pandas, or numpy objects
+X_train, X_test, y_train, y_test = train_test_split(X_pred, y_pred, test_size = .35, random_state = 76)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Check how many rows are in the training and test sets
+
+len(______), len(______)
+```
+
+```{python}
+#%%
+y_test
+```
+
+```{python}
+# %%
+X_train
+```
+
+```{python}
+# %%
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+```
+
+```{python}
+# %%
+# ========================================
+# ANSWER KEY - YOUR TURN Exercises
+# ========================================
+# Scroll back up to try the exercises before looking at these answers!
+```
+
+```{python}
+# %%
+# Exercise 1: Confirm target column removed from features
+"before1980" in X_pred.columns
+```
+
+```{python}
+# %%
+# Exercise 2: Check number of rows in train/test
+len(X_train), len(X_test)
+```

@@ -1,0 +1,346 @@
+## W05.1 - U2 (Week A) - Class Code (Polars)
+
+### Below is the video for the class code walkthrough.
+[Video]()
+
+```{=html}
+https://video.byui.edu/media/t/1_xrctvs43
+```
+
+### Introduction to JSON data, conditional logic, and column operations for Project 2 Task 1.
+
+```{python}
+# %%
+# The usuals
+import polars as pl
+import numpy as np
+from lets_plot import *
+import polars.selectors as cs
+
+LetsPlot.setup_html(isolated_frame=True)
+```
+
+```{python}
+# %%
+# Loading JSON data
+flights = pl.read_json('flights_missing.json')  # already in your projects/unit2 folder
+flights.head()
+```
+
+```{python}
+# %%
+# ========================================
+# SELECTING COLUMNS BY NAME PATTERN
+# ========================================
+# What if you need to select many columns with similar names?
+# Use polars.selectors module!
+
+# Example: Select all columns starting with 'num_of'
+flights.select(cs.starts_with('num_of')).head()
+```
+
+```{python}
+# %%
+# You can also use it with .with_columns() to modify multiple columns at once
+# Example: Divide all 'num_of' columns by 1000
+flights_scaled = (flights
+    .with_columns(
+        (cs.starts_with('num_of') & cs.numeric()) / 1000
+    )
+)
+
+# Check the result
+flights_scaled.select(cs.starts_with('num_of')).head()
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Select all columns that contain the word 'delayed' in their name
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+flights.select(cs.contains('____')).head()
+```
+
+```{python}
+# %%
+# Other useful selectors:
+# cs.ends_with('suffix')  - columns ending with a pattern
+# cs.numeric()            - all numeric columns
+# cs.string()             - all string columns
+
+# Example: Select all columns containing 'carrier'
+flights.select(cs.contains('carrier')).head()
+```
+
+```{python}
+# %%
+# ========================================
+# CONDITIONAL COLUMN CREATION
+# ========================================
+# Use .when().then().otherwise() for conditional logic (like SQL CASE)
+
+# Example: Create a season column
+flights_seasons = (flights
+    .with_columns(
+        pl.when(pl.col('month').is_in(['January', 'February', 'March']))
+          .then(pl.lit('Winter'))
+        .when(pl.col('month').is_in(['April', 'May', 'June']))
+          .then(pl.lit('Spring'))
+        .when(pl.col('month').is_in(['July', 'August', 'September']))
+          .then(pl.lit('Summer'))
+        .when(pl.col('month').is_in(['October', 'November', 'December']))
+          .then(pl.lit('Fall'))
+        .otherwise(pl.lit('Unknown'))
+        .alias('season')
+    )
+)
+
+flights_seasons.select(['month', 'season']).head(15)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Create a column called 'time_of_year' that:
+# - 'First Half' for Jan-June
+# - 'Second Half' for July-Dec
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+(flights
+    .with_columns(
+        pl.when(pl.col('month').is_in(['____', 'February', 'March', '____', 'May', 'June']))
+          .then(pl.lit('____'))
+        .otherwise(pl.lit('____'))
+        .alias('time_of_year')
+    )
+    .select(['month', 'time_of_year'])
+    .head()
+)
+```
+
+```{python}
+# %%
+# ========================================
+# COMPLEX CALCULATIONS WITH CONDITIONALS
+# ========================================
+# Sometimes you need to combine .when() with math across multiple columns
+
+# Example: Calculate weighted delay score
+# Rule: 50% from carrier + 30% from weather + 20% from NAS
+#       BUT only in summer months (June, July, August)
+
+# num_of_delays_carrier has 1500+ that made it a string instead of an integer
+# need to replace that first then cast to Int64
+
+flights = (flights
+    .with_columns(
+        pl.col('num_of_delays_carrier')
+          .str.replace_all('1500\\+', '1500')
+          .cast(pl.Int64)
+    )
+)
+
+flights_weighted = (flights
+    .with_columns(
+        pl.when(pl.col('month').is_in(['June', 'July', 'August']))
+          .then(
+              pl.col('num_of_delays_carrier') * 0.50 +
+              pl.col('num_of_delays_weather') * 0.30 +
+              pl.col('num_of_delays_nas') * 0.20
+          )
+          .otherwise(
+              pl.col('num_of_delays_carrier') * 0.60 +
+              pl.col('num_of_delays_weather') * 0.40
+          )
+          .alias('weighted_delay_score')
+    )
+)
+
+flights_weighted.select(['month', 'num_of_delays_carrier', 'num_of_delays_weather',
+                         'num_of_delays_nas', 'weighted_delay_score']).head()
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Create a column that:
+# - If month is 'January', 'February', or 'March': sum carrier + weather delays
+# - Otherwise: sum carrier + NAS delays
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+(flights
+    .with_columns(
+        pl.when(pl.col('month').is_in(['____', '____', '____']))
+          .then(pl.col('num_of_delays_carrier') + pl.col('____'))
+          .otherwise(pl.col('num_of_delays_carrier') + pl.col('____'))
+          .alias('conditional_sum')
+    )
+    .select(['month', 'conditional_sum'])
+    .head()
+)
+```
+
+```{python}
+# %%
+# ========================================
+# BOXPLOT VISUALIZATIONS
+# ========================================
+# Boxplots show the distribution of a continuous variable across categories
+
+# First, let's add our season column for plotting
+flights_with_season = (flights
+    .with_columns(
+        pl.when(pl.col('month').is_in(['January', 'Febuary', 'March']))
+          .then(pl.lit('Winter'))
+        .when(pl.col('month').is_in(['April', 'May', 'June']))
+          .then(pl.lit('Spring'))
+        .when(pl.col('month').is_in(['July', 'August', 'September']))
+          .then(pl.lit('Summer'))
+        .when(pl.col('month').is_in(['October', 'November', 'December']))
+          .then(pl.lit('Fall'))
+        .otherwise(pl.lit('Unknown'))
+        .alias('season')
+    )
+)
+```
+
+```{python}
+# %%
+# Example: Distribution of carrier delays by season
+(ggplot(flights_with_season, aes(x='season', y='num_of_delays_carrier')) +
+    geom_boxplot(fill='#4682B4', alpha=0.6) +
+    labs(
+        title="Distribution of Carrier Delays by Season",
+        x="Season",
+        y="Number of Carrier Delays"
+    )
+)
+```
+
+```{python}
+# %%
+# Boxplot Key Components:
+# - Box: Shows the middle 50% of data (Q1 to Q3)
+# - Line in box: Median value
+# - Whiskers: Extend to show range (typically 1.5 * IQR)
+# - Points: Outliers beyond the whiskers
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Create a boxplot showing weather delays by airport_code
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+(ggplot(flights, aes(x='____', y='____')) +
+    geom_boxplot(fill='#FF6F61') +
+    labs(title="Weather Delays by Airport", x="Airport", y="Weather Delays")
+)
+```
+
+```{python}
+# %%
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+```
+
+```{python}
+# %%
+# ========================================
+# ANSWER KEY - YOUR TURN Exercises
+# ========================================
+# Scroll back up to try the exercises before looking at these answers!
+```
+
+```{python}
+# %%
+# Exercise 1: Select columns containing 'delayed'
+flights.select(cs.contains('delayed')).head()
+```
+
+```{python}
+# %%
+# Exercise 2: Create time_of_year column
+(flights
+    .with_columns(
+        pl.when(pl.col('month').is_in(['January', 'February', 'March', 'April', 'May', 'June']))
+          .then(pl.lit('First Half'))
+        .otherwise(pl.lit('Second Half'))
+        .alias('time_of_year')
+    )
+    .select(['month', 'time_of_year'])
+    .head()
+)
+```
+
+```{python}
+# %%
+# Exercise 3: Conditional sum based on month
+(flights
+    .with_columns(
+        pl.when(pl.col('month').is_in(['January', 'February', 'March']))
+          .then(pl.col('num_of_delays_carrier') + pl.col('num_of_delays_weather'))
+          .otherwise(pl.col('num_of_delays_carrier') + pl.col('num_of_delays_nas'))
+          .alias('conditional_sum')
+    )
+    .select(['month', 'conditional_sum'])
+    .head()
+)
+```
+
+```{python}
+# %%
+# Exercise 4: Boxplot of weather delays by airport
+(ggplot(flights, aes(x='airport_code', y='num_of_delays_weather')) +
+    geom_boxplot(fill='#FF6F61') +
+    labs(title="Weather Delays by Airport", x="Airport", y="Weather Delays")
+)
+```
