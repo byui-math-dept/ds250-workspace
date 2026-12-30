@@ -17,6 +17,8 @@ Site: `https://byuidatascience.github.io/DS250-Course-Polars/` (paths below are 
 
 Each unit has three **Core Tasks** (graded complete/incomplete) and one optional **Stretch Task**. **Competency Quizzes** (🔴) are handwritten in class, test the same skills, and are never worked with AI.
 
+**Code-A-Long walkthroughs** (`projects/unitN/W##_codealong_*.qmd`) are practice, not graded tasks: the student follows a class video and fills in the blanks (`____`). The 🟡 limits don't apply; help them understand each step, and let them try a blank before you fill it.
+
 ## Unit 0: Testing
 
 | Task | Light | Page | Template | Practices |

@@ -1,0 +1,253 @@
+## W08.1 - P3 (Week B) - Class Code (Polars)
+
+### Below is the video for the class code walkthrough.
+[Video]()
+
+```{=html}
+https://video.byui.edu/media/t/1_zjjyb74a
+```
+
+### Advanced Relational Logic. Below is the code used in the video so you can follow along.
+
+```{python}
+# %%
+import polars as pl
+import numpy as np
+import sqlite3
+# We use Python's built-in sqlite3 to open the database, then read with
+# pl.read_database(). No extra SQL engine to install.
+```
+
+```{python}
+# %%
+# SQL connection setup
+sqlite_file = 'lahmansbaseballdb.sqlite'  # in your projects/unit3 folder
+# Open a connection to the SQLite database file
+con = sqlite3.connect(sqlite_file)
+```
+
+```{python}
+# %%
+# SQL: Filtering with complex logic
+q = '''
+    SELECT *
+    FROM AllstarFull
+    WHERE (yearid > 1999
+        OR gp <> 1)
+        AND teamID = 'SLN'
+    LIMIT 5
+'''
+
+# Execute the SQL query
+pl.read_database(q, con, infer_schema_length=None)
+```
+
+```{python}
+# %%
+# Polars equivalent: Filtering with complex logic
+# Load the table once, then apply filters
+# infer_schema_length=None scans the whole table so numeric columns (like GP)
+# come back as numbers.
+allstar = pl.read_database("SELECT * FROM AllstarFull", con, infer_schema_length=None)
+
+(allstar
+    .filter(
+        ((pl.col("yearID") > 1999) | (pl.col("GP") != 1)) &
+        (pl.col("teamID") == "SLN")
+    )
+    .head(5)
+)
+```
+
+```{python}
+# %%
+# SQL: Joins
+q = '''
+SELECT b.playerID
+,      SUM(b.ab) AS 'Total AB'
+,      SUM(b.h) AS 'Total H'
+,      COUNT(b.yearID) AS 'Total Years'
+FROM AllstarFull AS af
+LEFT JOIN battingpost AS b
+ON af.playerID = b.playerID
+  AND af.yearid = b.yearid
+GROUP BY b.playerID
+HAVING Sum(b.ab)>219
+ORDER BY Sum(b.ab) DESC
+LIMIT 10
+'''
+
+# Execute the SQL query
+pl.read_database(q, con, infer_schema_length=None)
+```
+
+```{python}
+# %%
+# Polars equivalent: Joins
+# Load the battingpost table (numeric columns come back as numbers)
+battingpost = pl.read_database("SELECT * FROM battingpost", con, infer_schema_length=None)
+
+(allstar
+    .join(battingpost, on=["playerID", "yearID"], how="left")
+    .group_by("playerID")
+    .agg([
+        pl.col("AB").sum().alias("Total AB"),
+        pl.col("H").sum().alias("Total H"),
+        pl.col("yearID").count().alias("Total Years")
+    ])
+    .filter(pl.col("Total AB") > 219)
+    .sort("Total AB", descending=True)
+    .head(10)
+)
+```
+
+```{python}
+# %%
+# SQL: Case Statement
+q = '''
+    SELECT bp.playerid
+        ,sum(bp.ab) as ab
+        ,sum(bp.h) as h
+        ,Case
+            WHEN sum(bp.h)*1.0/sum(bp.ab)*1.0 >= 0.6 THEN 'High'
+            WHEN sum(bp.h)*1.0/sum(bp.ab)*1.0 >= 0.4 THEN 'Medium'
+            ELSE 'Bad'
+        END as 'Avg Quality'
+    FROM BattingPost as bp
+    GROUP BY bp.playerid
+    LIMIT 15
+    '''
+
+# Execute the SQL query
+pl.read_database(q, con, infer_schema_length=None)
+```
+
+```{python}
+# %%
+# YOUR TURN: Try to write the Polars equivalent for the SQL query above.
+# Use group_by, agg, and when/then logic.
+
+# (Scroll down to the next cell for the answer key)
+
+(battingpost
+    .group_by("______")
+    .agg([
+        pl.col("AB").sum(),
+        pl.col("H").sum()
+    ])
+    .with_columns(
+        pl.when(pl.col("H") / pl.col("AB") >= ______).then(pl.lit("High"))
+        .when(pl.col("H") / pl.col("AB") >= ______).then(pl.lit("Medium"))
+        .otherwise(pl.lit("Bad"))
+        .alias("Avg Quality")
+    )
+    .head(15)
+)
+```
+
+```{python}
+# %%
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+```
+
+```{python}
+# %%
+# ========================================
+# ANSWER KEY
+# ========================================
+# Polars equivalent:
+# Best practice: Use .when().then().otherwise() for conditional logic
+(battingpost
+    .group_by("playerID")
+    .agg([
+        pl.col("AB").sum(),
+        pl.col("H").sum()
+    ])
+    .with_columns(
+        pl.when(pl.col("H") / pl.col("AB") >= 0.6).then(pl.lit("High"))
+        .when(pl.col("H") / pl.col("AB") >= 0.4).then(pl.lit("Medium"))
+        .otherwise(pl.lit("Bad"))
+        .alias("Avg Quality")
+    )
+    .head(15)
+)
+```

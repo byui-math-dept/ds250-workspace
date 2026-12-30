@@ -1,0 +1,413 @@
+## W05.2 - U2 (Week A) - Class Code (Polars)
+
+### Below is the video for the class code walkthrough.
+[Video]()
+
+```{=html}
+https://video.byui.edu/media/t/1_31wxnak3
+```
+
+### Introduction to handling missing data. Below is the code used in the video so you can follow along.
+
+```{python}
+# %%
+# The usuals
+import polars as pl
+import numpy as np
+from lets_plot import *
+
+LetsPlot.setup_html(isolated_frame=True)
+```
+
+```{python}
+# %%
+# Loading data with missing values
+# Note: pl.read_json() doesn't support URLs directly, so we use requests
+import requests
+from io import BytesIO
+
+url = "https://raw.githubusercontent.com/byuidatascience/data4missing/master/data-raw/mtcars_missing/mtcars_missing.json"
+response = requests.get(url)
+cars_json = pl.read_json(BytesIO(response.content))
+cars_json
+```
+
+```{python}
+# %%
+# Creating a DataFrame with explicit null values
+# Note: Polars doesn't use row indexes (like 'a','c','e'). We use data columns instead.
+df = (pl.DataFrame({
+    "one": np.random.randn(5),
+    "two": np.random.randn(5),
+    "three": np.random.randn(5)
+  })
+  .with_columns([
+    pl.lit('bar').alias('four'),
+    (pl.col('one') > 0).alias('five'),
+    # Use None to represent nulls in Polars
+    pl.Series('six', [None, None, 2, 2, 1]),
+    pl.Series('seven', [4, 5, 5, None, None])
+  ])
+)
+df
+```
+
+```{python}
+# %%
+# Vectorized addition handles nulls by returning null if either value is null
+(df.select(pl.col('seven') + pl.col('six')))
+```
+
+```{python}
+# %%
+# .sum() ignores nulls by default
+# .item() extracts the single result from the 1x1 DataFrame
+df.select(pl.col('seven').sum()).item()
+```
+
+```{python}
+# %%
+# Filling nulls with the mean
+# In Polars, we use .fill_null() instead of .fillna()
+df.with_columns([
+    (pl.col('seven').fill_null(pl.col('seven').mean()) +
+     pl.col('six').fill_null(pl.col('six').mean())).alias('sum_cols')
+])
+```
+
+```{python}
+# %%
+# Calculate the sum after filling nulls with the column mean
+df.select(pl.col('seven').fill_null(pl.col('seven').mean()).sum()).item()
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Fill nulls in column 'six' with the MEDIAN, then calculate the sum
+
+df.select(pl.col('six').fill_null(pl.col('six').______()).______()).item()
+```
+
+### Applied Learning on Cars df
+```{python}
+# Polars DataFrames are immutable. We transform and reassign to the variable.
+# We use .with_columns() to update multiple columns at once.
+
+cars_json_clean = cars_json.with_columns([
+    pl.col('hp').fill_null(pl.col('hp').mean()),
+    pl.col('vs').fill_null(pl.col('vs').median()),
+    pl.col('wt').fill_null(pl.col('wt').mean())
+])
+
+cars_json_clean
+```
+
+```{python}
+# Dealing with specific numeric markers (e.g., 999 represents missing)
+# Step 1: Replace 999 with None (null)
+# Step 2: Fill those new nulls with the median
+cars_json_clean = (cars_json_clean
+    .with_columns(pl.col('gear').replace(999, None))
+    .with_columns(pl.col('gear').fill_null(pl.col('gear').median()))
+)
+
+cars_json_clean
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Replace 999 in column 'hp' with None, then fill with the mean (two-step process)
+
+cars_json_clean = (cars_json_clean
+    .with_columns(pl.col('hp').replace(______, ______))
+    .with_columns(pl.col('hp').fill_null(pl.col('hp').______()))
+)
+
+cars_json_clean
+```
+
+```{python}
+# Replacing empty strings with null, then using forward fill (ffill)
+# In Polars, we use strategy="forward" inside .fill_null()
+cars_json_clean = cars_json_clean.with_columns([
+    pl.col('car').replace('', None).fill_null(strategy="forward")
+])
+
+cars_json_clean
+
+# %%
+# POWER TOOL: Cleaning the entire dataset at once
+# If a specific marker (like 999 or "n/a") is used across many columns,
+# we can use pl.all() to target every column in the DataFrame.
+
+cars_cleaned_all = cars_json.with_columns([
+    pl.col(pl.Int64, pl.Int32, pl.Float64).replace(999, None),
+    pl.col(pl.Utf8).replace("n/a", None)
+])
+cars_cleaned_all
+
+
+```
+
+```{python}
+# %%
+# ========================================
+# AGGREGATION: GROUP BY AND AGG
+# ========================================
+# When you need summary statistics BY GROUP, use .group_by()
+
+# Load flights data for aggregation examples
+flights = pl.read_json('flights_missing.json')  # already in your projects/unit2 folder
+```
+
+```{python}
+# %%
+# Example: Total flights by airport
+flights_by_airport = (flights
+    .group_by('airport_code')
+    .agg(
+        pl.col('num_of_flights_total').sum().alias('total_flights')
+    )
+)
+
+flights_by_airport
+```
+
+```{python}
+# %%
+# Multiple aggregations in one .agg() call
+airport_summary = (flights
+    .group_by('airport_code')
+    .agg([
+        pl.col('num_of_flights_total').sum().alias('total_flights'),
+        pl.col('num_of_delays_total').sum().alias('total_delays'),
+        pl.col('minutes_delayed_total').mean().alias('avg_delay_minutes')
+    ])
+)
+
+airport_summary
+```
+
+```{python}
+# %%
+# Calculating proportions from aggregated values
+airport_summary_prop = (airport_summary
+    .with_columns(
+        (pl.col('total_delays') / pl.col('total_flights')).alias('proportion_delayed')
+    )
+)
+
+airport_summary_prop
+```
+
+```{python}
+# %%
+# Converting minutes to hours for better interpretation
+airport_summary_final = (airport_summary_prop
+    .with_columns(
+        (pl.col('avg_delay_minutes') / 60).round(2).alias('avg_delay_hours')
+    )
+    .sort('proportion_delayed', descending=True)
+)
+
+airport_summary_final
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Group by month and calculate:
+# - Total flights
+# - Average carrier delays
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+(flights
+    .group_by('____')
+    .agg([
+        pl.col('num_of_flights_total').____().alias('total_flights'),
+        pl.col('num_of_delays_carrier').____().alias('avg_carrier_delays')
+    ])
+)
+```
+
+```{python}
+# %%
+# ========================================
+# VISUALIZING AGGREGATED DATA
+# ========================================
+# Barplots are great for showing aggregated values by category
+
+# Example: Proportion of delayed flights by airport
+(ggplot(airport_summary_final, aes(x='airport_code', y='proportion_delayed')) +
+    geom_bar(stat='identity', fill='#FF6F61', alpha=0.8) +
+    labs(
+        title="Proportion of Delayed Flights by Airport",
+        x="Airport Code",
+        y="Proportion Delayed"
+    )
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Create a bar chart showing total flights by airport
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+(ggplot(airport_summary_final, aes(x='____', y='____')) +
+    geom_bar(stat='identity', fill='#4682B4') +
+    labs(title="Total Flights by Airport", x="Airport", y="Total Flights")
+)
+```
+
+```{python}
+# %%
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+```
+
+```{python}
+# %%
+# ========================================
+# ANSWER KEY - YOUR TURN Exercises
+# ========================================
+# Scroll back up to try the exercises before looking at these answers!
+```
+
+```{python}
+# %%
+# Exercise 1: Fill nulls in 'six' with median, then sum
+df.select(pl.col('six').fill_null(pl.col('six').median()).sum()).item()
+```
+
+```{python}
+# %%
+# Exercise 2: Replace 999 in 'hp' with None, then fill with mean
+cars_json_clean = (cars_json_clean
+    .with_columns(pl.col('hp').replace(999, None))
+    .with_columns(pl.col('hp').fill_null(pl.col('hp').mean()))
+)
+
+cars_json_clean
+```
+
+```{python}
+# %%
+# Exercise 3: Group by month with total flights and average carrier delays
+(flights
+    .group_by('month')
+    .agg([
+        pl.col('num_of_flights_total').sum().alias('total_flights'),
+        pl.col('num_of_delays_carrier').mean().alias('avg_carrier_delays')
+    ])
+)
+```
+
+```{python}
+# %%
+# Exercise 4: Bar chart of total flights by airport
+(ggplot(airport_summary_final, aes(x='airport_code', y='total_flights')) +
+    geom_bar(stat='identity', fill='#4682B4') +
+    labs(title="Total Flights by Airport", x="Airport", y="Total Flights")
+)
+```

@@ -1,0 +1,408 @@
+## W03.1 - U1 (Week A) - Class Code (Polars)
+
+### Below is the video for the class code walkthrough.
+[Video]()
+
+```{=html}
+https://video.byui.edu/media/t/1_8wn5hsk6
+```
+
+### Introduction to data exploration with filtering, sorting, and selection.
+
+```{python}
+# import the usual libraries
+import polars as pl
+import numpy as np
+from lets_plot import *
+
+LetsPlot.setup_html(isolated_frame=True)
+```
+
+```{python}
+# %%
+# ========================================
+# LOADING CSV DATA
+# ========================================
+# Read in a dataset from a URL
+url = 'names_year.csv.gz'  # already in your projects/unit1 folder
+
+# Use infer_schema_length=None to scan the entire file for type inference
+# This prevents errors from mixed numeric types
+df = pl.read_csv(url, infer_schema_length=None)
+df.head()
+```
+
+```{python}
+# %%
+# Check the shape and column names
+print(f"Shape: {df.shape}")
+print(f"Columns: {df.columns}")
+```
+
+```{python}
+# %%
+# ========================================
+# FILTERING FOR SPECIFIC VALUES
+# ========================================
+# Use .filter() to select rows that meet a condition
+
+# Example: Filter for the name 'Emma'
+df_emma = df.filter(pl.col('name') == 'Emma')
+df_emma.head()
+```
+
+```{python}
+# %%
+# Filter for a specific year
+df_2000 = df.filter(pl.col('year') == 2000)
+df_2000.head()
+```
+
+```{python}
+# %%
+# Combine multiple filters with & (and) or | (or)
+# Example: Emma in the year 2000
+df_emma_2000 = df.filter(
+    (pl.col('name') == 'Emma') &
+    (pl.col('year') == 2000)
+)
+df_emma_2000
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Filter for the name 'Oliver' in the year 2010
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+df_oliver = df.filter(
+    (pl.col('____') == '____') &
+    (pl.col('____') == ____)
+)
+df_oliver
+```
+
+```{python}
+# %%
+# ========================================
+# FINDING MIN AND MAX VALUES
+# ========================================
+# Use .min() and .max() to find minimum and maximum values
+
+# Example: What was the earliest year in the dataset?
+earliest_year = df.select(pl.col('year').min()).item()
+print(f"Earliest year: {earliest_year}")
+```
+
+```{python}
+# %%
+# Find the earliest year for a specific name
+# Note: .item() extracts a single scalar value from a 1x1 DataFrame
+earliest_emma = (df
+    .filter(pl.col('name') == 'Emma')
+    .select(pl.col('year').min())
+    .item()
+)
+print(f"Emma first appeared in: {earliest_emma}")
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Find the earliest year that the name 'Liam' appeared
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+earliest_liam = (df
+    .filter(pl.col('____') == '____')
+    .select(pl.col('____').______())
+    .item()
+)
+print(f"Liam first appeared in: {earliest_liam}")
+```
+
+```{python}
+# %%
+# ========================================
+# SORTING AND SELECTING TOP RESULTS
+# ========================================
+# Use .sort() to order rows, then .head() to get the top results
+
+# Example: Which year had the most babies named 'Olivia'?
+df_olivia_peak = (df
+    .filter(pl.col('name') == 'Olivia')
+    .sort('Total', descending=True)
+    .head(1)
+    .select(['name','year', 'Total'])
+)
+df_olivia_peak
+```
+
+```{python}
+# %%
+# Extract the specific values
+peak_year = df_olivia_peak.select('year').item()
+peak_count = df_olivia_peak.select('Total').item()
+peak_name = df_olivia_peak.select('name').item()
+print(f"{peak_name} peaked in {peak_year} with {peak_count:,} babies")
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Find the year with the most babies named 'Noah'
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+df_noah_peak = (df
+    .filter(pl.col('____') == '____')
+    .sort('____', descending=______)
+    .head(1)
+    .select(['year', 'Total'])
+)
+
+peak_year_noah = df_noah_peak.select('year').item()
+peak_count_noah = df_noah_peak.select('Total').item()
+
+print(f"Noah peaked in {peak_year_noah} with {peak_count_noah:,} babies")
+```
+
+```{python}
+# %%
+# ========================================
+# SELECTING SPECIFIC COLUMNS
+# ========================================
+# Use .select() to choose which columns to keep
+
+# Example: Look at just name and total for Emma
+df_emma_simple = (df
+    .filter(pl.col('name') == 'Emma')
+    .select(['name', 'year', 'Total'])
+)
+df_emma_simple.head()
+```
+
+```{python}
+# %%
+# You can also select state-specific columns
+# State columns are 2-letter uppercase codes
+
+# Example: Emma births in Utah over time
+df_emma_utah = (df
+    .filter(pl.col('name') == 'Emma')
+    .select(['name', 'year', 'UT', 'Total'])
+)
+df_emma_utah.head()
+```
+
+```{python}
+# %%
+# ========================================
+# COMBINING FILTER + SORT + SELECT
+# ========================================
+# Chain multiple operations together for complex queries
+
+# Example: In the most recent year, which name had the most births in California?
+
+# First, find the most recent year
+most_recent_year = df.select(pl.col('year').max()).item()
+print(f"Most recent year: {most_recent_year}")
+```
+
+```{python}
+# %%
+# Now find the top name in California for that year
+top_ca_name = (df
+    .filter(pl.col('year') == most_recent_year)
+    .sort('CA', descending=True)
+    .head(5)
+    .select(['name', 'CA', 'Total'])
+)
+top_ca_name
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# In the year 1990, which name had the most births in Idaho?
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+top_id_1990 = (df
+    .filter(pl.col('____') == ____)
+    .sort('____', descending=______)
+    .head(1)
+    .select(['____', '____', 'Total'])
+)
+top_id_1990
+```
+
+```{python}
+# %%
+# ========================================
+# FILTERING WITH MULTIPLE CONDITIONS
+# ========================================
+# You can use .is_in() to check if a value is in a list
+
+# Example: Filter for several names at once
+biblical_names = ['Mary', 'Martha', 'Peter', 'Paul']
+df_biblical = (df
+    .filter(pl.col('name').is_in(biblical_names))
+    .filter(pl.col('year') >= 1950)
+)
+df_biblical.head(10)
+```
+
+```{python}
+# %%
+# Use comparison operators to filter by ranges
+# Example: Names with more than 50,000 babies in a single year
+df_popular = (df
+    .filter(pl.col('Total') > 50000)
+    .select(['name', 'year', 'Total'])
+    .sort('Total', descending=True)
+)
+df_popular.head()
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Find all records where:
+# - Name is either 'Emma', 'Olivia', or 'Ava'
+# - Year is between 2000 and 2010 (inclusive)
+# - Total births is greater than 15000
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+my_names = ['Emma', 'Olivia', 'Ava']
+df_filtered = (df
+    .filter(pl.col('name').is_in(______))
+    .filter((pl.col('year') >= ______) & (pl.col('year') <= ______))
+    .filter(pl.col('Total') > ______)
+    .select(['name', 'year', 'Total'])
+    .sort('Total', descending=True)
+)
+df_filtered
+```
+
+```{python}
+# %%
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+```
+
+```{python}
+# %%
+# ========================================
+# ANSWER KEY - YOUR TURN Exercises
+# ========================================
+# Scroll back up to try the exercises before looking at these answers!
+```
+
+```{python}
+# %%
+# Exercise 1: Filter for Oliver in 2010
+df_oliver = df.filter(
+    (pl.col('name') == 'Oliver') &
+    (pl.col('year') == 2010)
+)
+df_oliver
+```
+
+```{python}
+# %%
+# Exercise 2: Earliest year Liam appeared
+earliest_liam = (df
+    .filter(pl.col('name') == 'Liam')
+    .select(pl.col('year').min())
+    .item()
+)
+print(f"Liam first appeared in: {earliest_liam}")
+```
+
+```{python}
+# %%
+# Exercise 3: Find Noah's peak year
+df_noah_peak = (df
+    .filter(pl.col('name') == 'Noah')
+    .sort('Total', descending=True)
+    .head(1)
+    .select(['year', 'Total'])
+)
+
+peak_year_noah = df_noah_peak.select('year').item()
+peak_count_noah = df_noah_peak.select('Total').item()
+
+print(f"Noah peaked in {peak_year_noah} with {peak_count_noah:,} babies")
+```
+
+```{python}
+# %%
+# Exercise 4: Top Idaho name in 1990
+top_id_1990 = (df
+    .filter(pl.col('year') == 1990)
+    .sort('ID', descending=True)
+    .head(1)
+    .select(['name', 'ID', 'Total'])
+)
+top_id_1990
+```
+
+```{python}
+# %%
+# Exercise 5: Multiple filters
+my_names = ['Emma', 'Olivia', 'Ava']
+df_filtered = (df
+    .filter(pl.col('name').is_in(my_names))
+    .filter((pl.col('year') >= 2000) & (pl.col('year') <= 2010))
+    .filter(pl.col('Total') > 15000)
+    .select(['name', 'year', 'Total'])
+    .sort('Total', descending=True)
+)
+df_filtered
+```

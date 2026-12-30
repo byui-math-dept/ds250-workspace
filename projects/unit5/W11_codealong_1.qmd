@@ -1,0 +1,368 @@
+## W11.2 - P5 (Week A) - Class Code (Polars)
+
+### Below is the video for the class code walkthrough.
+[Video]()
+
+```{=html}
+https://video.byui.edu/media/t/1_1hxv0zk8
+```
+
+### Introduction to the functions you will be learning in this unit. Below is the code used in the video so you can follow along.
+
+```{python}
+# %%
+import polars as pl
+import numpy as np
+```
+
+```{python}
+# %%
+url = 'https://github.com/fivethirtyeight/data/raw/master/star-wars-survey/StarWars.csv'
+
+# Read the messy header names
+df_names = pl.read_csv(url, encoding="latin1", n_rows=1).unpivot()
+
+# Read the actual data (skipping the messy header rows)
+df = pl.read_csv(url, encoding="latin1", skip_rows=2, has_header=False)
+```
+
+```{python}
+# %%
+# Cleaning names in Polars
+# Note: Polars .str.replace_all() takes regex by default
+(df_names.with_columns([
+    pl.when(pl.col('variable').str.contains(r'^Unnamed: \d{1,2}$')).then(None).otherwise(pl.col('variable')).alias('variable'),
+    pl.col('value').str.replace_all('Response', "")
+]))
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+# Replace "Star Wars" with "SW" in the 'value' column
+
+(df_names.with_columns([
+    pl.col('value').str.replace_all("____", "____")
+]))
+```
+
+```{python}
+# Chaining replacements and creating new columns
+(df_names.with_columns([
+    pl.when(pl.col('variable').str.contains(r'^Unnamed: \d{1,2}$')).then(None).otherwise(pl.col('variable')).str.strip_chars().alias('clean_variable'),
+    pl.col('value').str.replace_all('Response', "").str.strip_chars().alias('clean_value')
+]).with_columns([
+    pl.col('clean_variable').str.replace('Which of the following Star Wars films have you seen\? Please select all that apply.', 'seen')
+]))
+```
+
+```{python}
+# Handling forward fill (ffill) in Polars
+(df_names.with_columns([
+    pl.when(pl.col('variable').str.contains(r'^Unnamed: \d{1,2}$')).then(None).otherwise(pl.col('variable')).str.strip_chars().alias('clean_variable'),
+    pl.col('value').str.replace_all('Response', "").str.strip_chars().alias('clean_value')
+]).with_columns([
+    pl.col('clean_variable').str.replace('Which of the following Star Wars films have you seen\? Please select all that apply.', 'seen')
+]).with_columns([
+    pl.col('clean_variable').fill_null(strategy='forward'),
+    pl.col('clean_value').fill_null(strategy='forward')
+]).with_columns([
+    (pl.col('clean_variable') + "__" + pl.col('clean_value')).alias('column_name')
+]).select(['column_name']))
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+# Fill 'clean_variable' with forward strategy and 'clean_value' with an empty string
+
+(df_names.with_columns([
+    pl.when(pl.col('variable').str.contains(r'^Unnamed: \d{1,2}$')).then(None).otherwise(pl.col('variable')).str.strip_chars().alias('clean_variable'),
+    pl.col('value').str.replace_all('Response', "").str.strip_chars().alias('clean_value')
+]).with_columns([
+    pl.col('clean_variable').fill_null(strategy="____"),
+    pl.col('clean_value').fill_null("____")
+]))
+```
+
+```{python}
+# Defining dictionaries for replacement
+# Polars doesn't have a dict-based replace for strings, so we use a loop or chain .replace_all()
+variables_replace = {
+    r'Which of the following Star Wars films have you seen\? Please select all that apply\.': 'seen',
+    r'Please rank the Star Wars films in order of preference with 1 being your favorite film in the franchise and 6 being your least favorite film\.': 'rank',
+    r'Please state whether you view the following characters favorably, unfavorably, or are unfamiliar with him/her\.': 'view',
+    r'Do you consider yourself to be a fan of the Star Wars film franchise\?': 'star_wars_fans',
+    r'Do you consider yourself to be a fan of the Star Trek franchise\?': 'star_trek_fan',
+    r'Do you consider yourself to be a fan of the Expanded Universe\?.*': 'expanded_fan',
+    r'Are you familiar with the Expanded Universe\?': 'know_expanded',
+    r'Have you seen any of the 6 films in the Star Wars franchise\?': 'seen_any',
+    r'Which character shot first\?': 'shot_first',
+    r'Unnamed: \d{1,2}': None,
+}
+
+values_replace = {
+    'Response': '',
+    'Star Wars: Episode ': '',
+    ' ': '_'
+}
+```
+
+```{python}
+# %%
+# Read the messy header names
+df_names = pl.read_csv(url, encoding="latin1", n_rows=1).unpivot()
+
+# Implementing the multiple replacements using a loop in Polars
+var_col = pl.col('variable').str.strip_chars()
+for old, new in variables_replace.items():
+    if new is None:
+        var_col = pl.when(var_col.str.contains(old)).then(None).otherwise(var_col)
+    else:
+        var_col = var_col.str.replace_all(old, new)
+
+val_col = pl.col('value').str.strip_chars()
+for old, new in values_replace.items():
+    val_col = val_col.str.replace_all(old, new)
+
+df_cols_use = df_names.with_columns([
+    var_col.alias('variable_replace'),
+    val_col.alias('value_replace')
+]).with_columns([
+    pl.col('variable_replace').fill_null(strategy='forward'),
+    pl.col('value_replace').fill_null("")
+]).with_columns([
+    (pl.col('variable_replace') + "__" + pl.col('value_replace'))
+    .str.strip_chars("__")
+    .str.to_lowercase()
+    .alias('column_names')
+])
+
+df_cols_use
+```
+
+```{python}
+# Applying the new column names to the data DataFrame
+new_names = df_cols_use.get_column('column_names').to_list()
+df.columns = new_names
+df.head()
+```
+
+```{python}
+# %%
+# ========================================
+# REGEX PATTERN EXTRACTION
+# ========================================
+# Use .str.extract() or .str.extract_groups() to extract specific patterns from text
+
+# Example: Extract parts from RespondentID
+# RespondentIDs like 3292879998 have structure: first 4 digits might be year-related,
+# last 4 digits might be a unique identifier
+
+# First, let's see the RespondentID column
+df.select('respondentid').head()
+```
+
+```{python}
+# %%
+# Extract first 4 digits from RespondentID
+# Pattern: \d{4} means "exactly 4 digits"
+# ^ means "start of string"
+(df
+    .with_columns([
+        pl.col('respondentid').cast(pl.String).str.extract(r'^(\d{4})', 1).alias('id_prefix')
+    ])
+    .select(['respondentid', 'id_prefix'])
+    .head()
+)
+```
+
+```{python}
+# %%
+# Extract last 4 digits from RespondentID
+# $ means "end of string"
+(df
+    .with_columns([
+        pl.col('respondentid').cast(pl.String).str.extract(r'(\d{4})$', 1).alias('id_suffix')
+    ])
+    .select(['respondentid', 'id_suffix'])
+    .head()
+)
+```
+
+```{python}
+# %%
+# Extract multiple parts at once using multiple patterns
+# Let's get first 4, middle 2, and last 4 digits
+(df
+    .with_columns([
+        pl.col('respondentid').cast(pl.String).str.extract(r'^(\d{4})', 1).alias('year_code'),
+        pl.col('respondentid').cast(pl.String).str.extract(r'^(\d{4})(\d{2})', 2).alias('month_code'),
+        pl.col('respondentid').cast(pl.String).str.extract(r'(\d{4})$', 1).alias('unique_id')
+    ])
+    .select(['respondentid', 'year_code', 'month_code', 'unique_id'])
+    .head()
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Extract the middle 4 digits from RespondentID (digits 5-8)
+# Hint: Pattern should skip first 4 digits, then capture next 4
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+(df
+    .with_columns([
+        pl.col('respondentid').cast(pl.String).str.extract(r'^\d{4}(\d{____})', ____).alias('middle_digits')
+    ])
+    .select(['respondentid', '____'])
+    .head()
+)
+```
+
+```{python}
+# %%
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+```
+
+```{python}
+# %%
+# ========================================
+# ANSWER KEY - YOUR TURN Exercises
+# ========================================
+# Scroll back up to try the exercises before looking at these answers!
+```
+
+```{python}
+# %%
+# Exercise 1: Replace "Star Wars" with "SW" in the 'value' column
+(df_names.with_columns([
+    pl.col('value').str.replace_all("Star Wars", "SW")
+]))
+```
+
+```{python}
+# %%
+# Exercise 2: Fill nulls with forward strategy and empty string
+(df_names.with_columns([
+    pl.when(pl.col('variable').str.contains(r'^Unnamed: \d{1,2}$')).then(None).otherwise(pl.col('variable')).str.strip_chars().alias('clean_variable'),
+    pl.col('value').str.replace_all('Response', "").str.strip_chars().alias('clean_value')
+]).with_columns([
+    pl.col('clean_variable').fill_null(strategy='forward'),
+    pl.col('clean_value').fill_null("")
+]))
+```
+
+```{python}
+# %%
+# Exercise 3: Extract middle 4 digits from RespondentID
+(df
+    .with_columns([
+        pl.col('respondentid').cast(pl.String).str.extract(r'^\d{4}(\d{4})', 1).alias('middle_digits')
+    ])
+    .select(['respondentid', 'middle_digits'])
+    .head()
+)
+```

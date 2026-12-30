@@ -1,0 +1,634 @@
+## W12.1 - P5 (Week B) - Class Code (Polars)
+
+### Below is the video for the class code walkthrough.
+[Video]()
+
+```{=html}
+https://video.byui.edu/media/t/1_pj544ecn
+```
+
+### Introduction to the functions you will be learning in this unit. Below is the code used in the video so you can follow along.
+
+```{python}
+# %%
+import polars as pl
+import numpy as np
+from lets_plot import *
+
+LetsPlot.setup_html(isolated_frame=True)
+```
+
+```{python}
+# %%
+url = 'https://github.com/fivethirtyeight/data/raw/master/star-wars-survey/StarWars.csv'
+
+# Read messy headers and data
+df_cols = pl.read_csv(url, encoding="latin1", n_rows=1).unpivot()
+df = pl.read_csv(url, encoding="latin1", skip_rows=2, has_header=False)
+```
+
+```{python}
+# %%
+# Define dictionaries for replacement logic
+variables_replace = {
+    r'Which of the following Star Wars films have you seen\? Please select all that apply\.': 'seen',
+    r'Please rank the Star Wars films in order of preference with 1 being your favorite film in the franchise and 6 being your least favorite film\.': 'rank',
+    r'Please state whether you view the following characters favorably, unfavorably, or are unfamiliar with him/her\.': 'view',
+    r'Do you consider yourself to be a fan of the Star Trek franchise\?': 'star_trek_fan',
+    r'Do you consider yourself to be a fan of the Expanded Universe\?.*': 'expanded_fan',
+    r'Are you familiar with the Expanded Universe\?': 'know_expanded',
+    r'Have you seen any of the 6 films in the Star Wars franchise\?': 'seen_any',
+    r'Do you consider yourself to be a fan of the Star Wars film franchise\?': 'star_wars_fans',
+    r'Which character shot first\?': 'shot_first',
+    r'Unnamed: \d{1,2}': None,
+}
+
+values_replace = {
+    'Response': '',
+    'Star Wars: Episode ': '',
+    ' ': '_'
+}
+
+# Apply string cleaning loop
+var_col = pl.col('variable').str.strip_chars()
+for old, new in variables_replace.items():
+    if new is None:
+        # str.replace_all requires a string replacement; use when/then/otherwise to create nulls
+        var_col = pl.when(var_col.str.contains(old)).then(None).otherwise(var_col)
+    else:
+        var_col = var_col.str.replace_all(old, new)
+
+val_col = pl.col('value').str.strip_chars()
+for old, new in values_replace.items():
+    val_col = val_col.str.replace_all(old, new)
+
+df_cols_use = df_cols.with_columns([
+    var_col.alias('variable_replace'),
+    val_col.alias('value_replace')
+]).with_columns([
+    pl.col('variable_replace').fill_null(strategy='forward'),
+    pl.col('value_replace').fill_null("")
+]).with_columns([
+    (pl.col('variable_replace') + "_" + pl.col('value_replace'))
+    .str.strip_chars("_")
+    .str.to_lowercase()
+    .str.replace_all(r"[^a-z0-9]+", "_")
+    .str.strip_chars("_")
+    .alias('column_names')
+])
+
+df.columns = df_cols_use.get_column('column_names').to_list()
+```
+
+```{python}
+# %%
+# Clean up income and remove symbols
+# Polars uses .str.split_exact() or .str.split()
+income_num = (
+    df.select(
+        pl.col("household_income")
+          .str.replace_all(r"[\$,\+]", "")
+          .str.split_exact("-", 1)
+          .struct.rename_fields(["income_min", "income_max"])
+          .alias("income")
+    )
+    .unnest("income")
+    .with_columns(pl.all().str.strip_chars().cast(pl.Float64))
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+# The age column has values like "18-29", "30-44", etc.
+# Split it into age_min and age_max (similar to income above)
+# Hint: delimiter is "-" and we only want one split.
+
+age_split = (df.select(pl.col('age'))
+    .with_columns(
+        pl.col('age')
+        .str.split_exact("____", ______)
+        .alias("fields")
+    ).unnest("____")
+    .rename({"field_0": "age_min", "field_1": "age_max"})
+)
+
+age_split.head()
+```
+
+```{python}
+# WHY MANUAL (ORDINAL) ENCODING HERE INSTEAD OF ONE-HOT (.to_dummies())?
+# Education has a NATURAL ORDER and meaningful spacing:
+#   Less than HS < High school < Some college < Bachelor < Graduate
+# We map each level to approximate YEARS of schooling (9, 12, 14, 16, 20),
+# which keeps BOTH the ranking and the distance between levels in ONE column.
+# One-hot would create 5 unordered 0/1 columns and throw away that ranking
+# (a model could no longer learn "more education -> higher number").
+# Rule of thumb: ORDER matters -> ordinal encoding; no order -> one-hot.
+
+# Clean up and convert education using a map-like replace
+education = (df.select(pl.col('education'))
+    .with_columns(
+        pl.col('education')
+        .replace({
+            'Less than high school degree': '9',
+            'High school degree': '12',
+            'Some college or Associate degree': '14',
+            'Bachelor degree': '16',
+            'Graduate degree': '20'
+        })
+        .cast(pl.Float64)
+    )
+)
+```
+
+```{python}
+# How to join columns back into a df
+# In Polars, we use pl.concat([df1, df2], how="horizontal")
+df_example = pl.concat([
+    income_num.select('income_min'),
+    education
+], how="horizontal")
+
+df_example
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Create a horizontal concatenation with income_max and education
+
+df_example2 = pl.concat([
+    income_num.select("______"),
+    ______
+], how="______")
+
+df_example2.head()
+```
+
+```{python}
+# %%
+# One-hot encoding
+# Polars has a built-in .to_dummies() method
+df_example_oh = df.select(['star_wars_fans', 'star_trek_fan', 'age'])
+df_example_oh.to_dummies(['star_wars_fans', 'star_trek_fan', 'age'], drop_first=True)
+```
+
+```{python}
+# %%
+# One-hot encoding for columns starting with "seen_"
+import polars.selectors as cs
+df.select(cs.starts_with("seen_")).to_dummies()
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+# Use selectors to one-hot encode all columns that END with "_fan"
+
+df.select(cs.ends_with("____")).to_dummies()
+```
+
+```{python}
+#%%
+# Factorization logic (replacing NAs with NO, then numeric encoding)
+# Polars expression-based approach using .when().then().otherwise() (preferred)
+# This is vectorized and much faster than row-wise operations like .map_elements()
+#
+# NOTE vs. one-hot above: the "seen_" columns are a "select all that apply"
+# question, so each movie is ALREADY its own indicator. Here we just collapse
+# each one to a clean 0/1 (seen it = 1) instead of letting .to_dummies() split
+# every column into seen/null pairs. Same idea as one-hot, but one tidy column
+# per movie -> easier to sum, average, or feed to a model.
+(
+    df.select(cs.starts_with("seen_"))
+      .fill_null("NO")
+      .with_columns(
+          pl.all()
+            .ne("NO")
+            .cast(pl.Int8)
+      )
+)
+```
+```{python}
+# %%
+# REINFORCEMENT: Horizontal Logic with Selectors
+# In Project 5, you need to filter for people who have seen at least one film.
+# any_horizontal() checks if ANY column in a selection meets a condition.
+seen_cols = cs.starts_with("seen_")
+
+df_at_least_one = df.filter(
+    pl.any_horizontal(seen_cols.str.contains("Yes"))
+)
+df_at_least_one.head()
+```
+```{python}
+# %%
+# PRO TIP: Combining Selectors with OR (|)
+# You can use the OR operator to select multiple patterns at once.
+# This is much faster than doing them one-by-one.
+df_combined = df.select(
+    cs.starts_with("seen_") | cs.starts_with("view_")
+)
+df_combined.head()
+```
+```{python}
+# %%
+# Visual Tip: Formatting Labels in Charts
+# Recreating professional charts often requires adding percentage labels.
+# Use 'format_string' in geom_text to add % symbols automatically.
+# Polars: compute counts and sort by value
+movie_counts_pl = (
+    df.select(cs.starts_with("seen_"))
+      .null_count()
+      .unpivot()
+      .sort("value")          # ascending; use .sort("value", descending=True) if you want
+)
+
+# Lock in the order for plotting (no reorder() in lets-plot)
+var_order = movie_counts_pl["variable"].to_list()
+
+# Plot (lets_plot reads Polars directly)
+(
+    ggplot(movie_counts_pl, aes(x="value", y="variable"))
+    + scale_y_discrete(limits=var_order)
+    + geom_bar(stat="identity", fill="#4682B4")
+    + geom_text(aes(label="value"), nudge_x=5, format_string="{:.0f}")
+    + labs(title="Missing Seen Responses (Counts)", x="Count", y="Movie Column")
+)
+```
+
+```{python}
+# %%
+# ========================================
+# CONVERTING CATEGORICAL TO NUMERIC
+# ========================================
+# Sometimes you need to convert categorical responses into numeric codes
+# This is essential for machine learning and analysis
+
+# Example: Convert "which character shot first?" responses to numeric codes
+# Let's look at the unique values first
+df.select('shot_first').unique()
+```
+
+```{python}
+# %%
+# Create numeric codes for the responses
+# Han = 1, Greedo = 2, "I don't understand" = 0, null = -1
+#
+# WHY MANUAL CODING INSTEAD OF ONE-HOT (.to_dummies()) HERE?
+#  - CONTROL: we decide exactly what each response maps to, and we give
+#    null and "I don't understand" their OWN codes (-1, 0). One-hot just
+#    leaves a row of all-zeros and can't tell "missing" apart from "no".
+#  - COMPACT: everything stays in ONE column instead of one column per value.
+# TRADE-OFF: numbering Han=1, Greedo=2 invents an order/distance that isn't
+# real (they're just names). That's fine for tree-based models, but for
+# linear models one-hot is safer because it avoids the fake ranking.
+
+(df
+    .with_columns([
+        pl.when(pl.col('shot_first') == 'Han')
+          .then(pl.lit(1))
+        .when(pl.col('shot_first') == 'Greedo')
+          .then(pl.lit(2))
+        .when(pl.col('shot_first') == "I don't understand this question")
+          .then(pl.lit(0))
+        .when(pl.col('shot_first').is_null())
+          .then(pl.lit(-1))
+        .otherwise(pl.lit(-99))
+        .alias('shot_first_code')
+    ])
+    .select(['shot_first', 'shot_first_code'])
+    .head(10)
+)
+```
+
+```{python}
+# %%
+# For range data (like age ranges), you can split and calculate midpoints
+# Create a demonstration with hypothetical survey response times
+
+demo_ranges = pl.DataFrame({
+    'respondent': [1, 2, 3, 4, 5],
+    'response_time_range': ['0-5', '5-10', '10-15', '15-20', '20+']
+})
+
+demo_ranges
+```
+
+```{python}
+# %%
+# Split the range and calculate midpoint
+# Note: This won't work for '20+' format, so we'll handle it separately
+(demo_ranges
+    .with_columns([
+        # First, check if it contains '+' (open-ended range)
+        pl.col('response_time_range').str.contains(r'\+').alias('is_open_ended')
+    ])
+    .with_columns([
+        # For closed ranges, split on '-'
+        pl.when(~pl.col('is_open_ended'))
+          .then(pl.col('response_time_range').str.split_exact('-', 1))
+        .otherwise(None)
+        .alias('split_range')
+    ])
+)
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Convert the Gender column to numeric codes
+# Male = 1, Female = 2, null = 0
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+(df
+    .with_columns([
+        pl.when(pl.col('gender') == '____')
+          .then(pl.lit(____))
+        .when(pl.col('gender') == '____')
+          .then(pl.lit(____))
+        .otherwise(pl.lit(____))
+        .alias('gender_code')
+    ])
+    .select(['gender', 'gender_code'])
+    .head(10)
+)
+```
+
+```{python}
+# %%
+# ========================================
+# PIVOT AND UNPIVOT OPERATIONS
+# ========================================
+# Reshaping data is crucial for creating different views and validating analyses
+
+# Example: Analyze "which character shot first?" responses by gender
+# First, create a summary (aggregated data)
+shot_summary = (df
+    .group_by(['gender', 'shot_first'])
+    .agg(pl.len().alias('count'))
+    .filter(pl.col('gender').is_not_null())
+    .filter(pl.col('shot_first').is_not_null())
+    .sort(['gender', 'count'], descending=[False, True])
+)
+
+shot_summary
+```
+
+```{python}
+# %%
+# PIVOT: Convert from long format to wide format
+# Long format: gender | response | count
+# Wide format: gender as rows, responses as columns
+
+shot_wide = shot_summary.pivot(
+    index='gender',
+    on='shot_first',
+    values='count'
+)
+
+shot_wide
+```
+
+```{python}
+# %%
+# UNPIVOT: Convert from wide format back to long format
+# This is useful for creating tidy data for visualization
+
+shot_long_again = shot_wide.unpivot(
+    index='gender',
+    variable_name='response',
+    value_name='count'
+)
+
+shot_long_again
+```
+
+```{python}
+# %%
+# Real-world example: Reshape for validation visualization
+# Let's look at Star Trek fandom by age group
+
+trek_by_age = (df
+    .group_by(['age', 'star_trek_fan'])
+    .agg(pl.len().alias('count'))
+    .filter(pl.col('age').is_not_null())
+    .filter(pl.col('star_trek_fan').is_not_null())
+    .sort(['age', 'star_trek_fan'])
+)
+
+# Pivot to see age groups as rows, Yes/No as columns
+trek_wide = trek_by_age.pivot(
+    index='age',
+    on='star_trek_fan',
+    values='count'
+)
+
+trek_wide
+```
+
+```{python}
+# %%
+# YOUR TURN: Fill in the blanks (pause the video and try it!)
+# Create a pivot table showing expanded universe familiarity by gender
+# Hint: Use the 'know_expanded' column
+# Note: Use "____" for strings and ____ for column names, numbers, or methods.
+
+expanded_summary = (df
+    .group_by(['____', '____'])
+    .agg(pl.len().alias('count'))
+    .filter(pl.col('gender').is_not_null())
+    .filter(pl.col('know_expanded').is_not_null())
+)
+
+expanded_wide = expanded_summary.pivot(
+    index='____',
+    on='____',
+    values='____'
+)
+
+expanded_wide
+```
+
+```{python}
+# %%
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+```
+
+```{python}
+# %%
+# ========================================
+# ANSWER KEY - YOUR TURN Exercises
+# ========================================
+# Scroll back up to try the exercises before looking at these answers!
+```
+
+```{python}
+# %%
+# Exercise 1: Split age column into age_min and age_max
+age_split = (df.select(pl.col('age'))
+    .with_columns(
+        pl.col('age')
+        .str.split_exact("-", 1)
+        .alias("fields")
+    ).unnest("fields")
+    .rename({"field_0": "age_min", "field_1": "age_max"})
+)
+
+age_split.head()
+```
+
+```{python}
+# %%
+# Exercise 2: Horizontal concatenation with income_max and education
+df_example2 = pl.concat([
+    income_num.select('income_max'),
+    education
+], how="horizontal")
+
+df_example2.head()
+```
+
+```{python}
+# %%
+# Exercise 3: One-hot encode columns ending with "_fan"
+df.select(cs.ends_with("_fan")).to_dummies()
+```
+
+```{python}
+# %%
+# Exercise 4: Convert Gender column to numeric codes
+(df
+    .with_columns([
+        pl.when(pl.col('gender') == 'Male')
+          .then(pl.lit(1))
+        .when(pl.col('gender') == 'Female')
+          .then(pl.lit(2))
+        .otherwise(pl.lit(0))
+        .alias('gender_code')
+    ])
+    .select(['gender', 'gender_code'])
+    .head(10)
+)
+```
+
+```{python}
+# %%
+# Exercise 5: Pivot expanded universe familiarity by gender
+expanded_summary = (df
+    .group_by(['gender', 'know_expanded'])
+    .agg(pl.len().alias('count'))
+    .filter(pl.col('gender').is_not_null())
+    .filter(pl.col('know_expanded').is_not_null())
+)
+
+expanded_wide = expanded_summary.pivot(
+    index='gender',
+    on='know_expanded',
+    values='count'
+)
+
+expanded_wide
+```

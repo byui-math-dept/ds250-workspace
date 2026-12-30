@@ -15,6 +15,9 @@ skip=(
 
 failed=0
 while IFS= read -r qmd; do
+  # Code-A-Long walkthroughs have blanks for students to fill in, so they can't render
+  # as written. Each is tested cell by cell instead, skipping the blank cells.
+  if [[ "$qmd" == *_codealong_* ]]; then echo "SKIP  $qmd (Code-A-Long)"; continue; fi
   for s in "${skip[@]}"; do
     if [[ "$qmd" == "$s" ]]; then echo "SKIP  $qmd"; continue 2; fi
   done
