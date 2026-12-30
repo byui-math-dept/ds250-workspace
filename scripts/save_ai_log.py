@@ -22,27 +22,52 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def read_chat(chat_id: str) -> list[tuple[datetime, str, str]]:
-    """(time, who, text) for each message and file edit, in order."""
+    """(time, who, text) for each message and file edit, in order.
+
+    Codex stores a chat in one of two formats: "items" (the terminal) or
+    "events" (seen in VS Code on 2026-12-30). A chat uses only one of them.
+    """
     home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
-    entries = []
+    items, events, has_events = [], [], False
     for file in sorted((home / "sessions").rglob(f"*{chat_id}*.jsonl")):
         for line in file.read_text(encoding="utf-8").splitlines():
             try:
-                event = json.loads(line).get("payload") or {}
+                record = json.loads(line)
             except json.JSONDecodeError:  # the line Codex is still writing
                 continue
-            if event.get("type") != "item_completed":
-                continue
-            item = event["item"]
-            when = datetime.fromtimestamp(event["completed_at_ms"] / 1000)
-            if item["type"] in ("UserMessage", "AgentMessage"):
-                who = "Student" if item["type"] == "UserMessage" else "Codex"
-                parts = [p.get("text") or f"[{p.get('type')}]" for p in item["content"]]
-                entries.append((when, who, "\n".join(parts).strip()))
-            elif item["type"] == "FileChange":
-                names = ", ".join(Path(p).name for p in item.get("changes") or {})
-                entries.append((when, "Codex edited files", names or "(names not recorded)"))
-    return entries
+            event = record.get("payload") or {}
+            kind = event.get("type")
+            if kind == "item_completed":
+                item = event["item"]
+                when = datetime.fromtimestamp(event["completed_at_ms"] / 1000)
+                if item["type"] in ("UserMessage", "AgentMessage"):
+                    who = "Student" if item["type"] == "UserMessage" else "Codex"
+                    parts = [p.get("text") or f"[{p.get('type')}]" for p in item["content"]]
+                    items.append((when, who, "\n".join(parts).strip()))
+                elif item["type"] == "FileChange":
+                    names = ", ".join(Path(p).name for p in item.get("changes") or {})
+                    items.append((when, "Codex edited files", names or "(names not recorded)"))
+            elif kind in ("user_message", "agent_message"):
+                has_events = True
+                who = "Student" if kind == "user_message" else "Codex"
+                pictures = (event.get("images") or []) + (event.get("local_images") or [])
+                parts = [(event.get("message") or "").strip(), *["[image]"] * len(pictures)]
+                events.append((local_time(record), who, "\n".join(parts).strip()))
+            elif kind == "custom_tool_call":
+                names = edited_files(event.get("input") or "")
+                if names:
+                    events.append((local_time(record), "Codex edited files", names))
+    return events if has_events else items
+
+
+def local_time(record: dict) -> datetime:
+    return datetime.fromisoformat(record["timestamp"]).astimezone().replace(tzinfo=None)
+
+
+def edited_files(command: str) -> str:
+    """The files named in an edit command, which may be quoted inside a script."""
+    paths = re.findall(r"^\*\*\* (?:Add|Update|Delete) File: (.+)", command.replace("\\n", "\n"), re.MULTILINE)
+    return ", ".join(re.split(r"[\\/]", path.strip())[-1] for path in paths)
 
 
 def git(*args: str) -> bool:

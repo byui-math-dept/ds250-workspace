@@ -16,6 +16,10 @@ def item(kind, **fields):
     return {"payload": {"type": "item_completed", "completed_at_ms": 1767000000000, "item": {"type": kind, **fields}}}
 
 
+def event(kind, record="event_msg", **fields):
+    return {"timestamp": "2026-12-30T15:46:22.318Z", "type": record, "payload": {"type": kind, **fields}}
+
+
 def git(*args, cwd):
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, encoding="utf-8").stdout.strip()
 
@@ -63,6 +67,22 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     name = log.relative_to(repo).as_posix()
     assert git("log", "--format=%s", "main", cwd=hub).splitlines() == ["AI log: unit1_task1", "start"]
     assert git("show", "--name-only", "--format=", "main", cwd=hub) == name
+
+    # the other format, which Codex in VS Code uses
+    old = [
+        event("message", "response_item", role="user", content="hidden setup text"),
+        event("user_message", message="Is it the year column?\n", images=[], local_images=["a.png"]),
+        event("custom_tool_call", "response_item", input='tools.exec_command({cmd:"secret"})'),
+        event("custom_tool_call", "response_item", input='apply_patch("*** Begin Patch\\n*** Update File: projects/unit1/b.qmd\\n@@")'),
+        event("agent_message", message="Show me your filter 🎬"),
+    ]
+    chat.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in old), encoding="utf-8")
+    assert run("unit2_task1") == 0
+    (old_log,) = (repo / "ai-logs" / "unit2_task1").iterdir()
+    text = old_log.read_text(encoding="utf-8")
+    for expected in ("Is it the year column?\n[image]", "Show me your filter 🎬", "\n\nb.qmd\n"):
+        assert expected in text, expected
+    assert "hidden" not in text and "secret" not in text
 
     # GitHub can't be reached: say so, and keep the log committed here
     git("remote", "set-url", "origin", str(Path(tmp) / "gone.git"), cwd=repo)
