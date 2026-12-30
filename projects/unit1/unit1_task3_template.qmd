@@ -51,11 +51,6 @@ __Make a new column that represents the total number of babies with your name fo
 
 _type your results and analysis here_
 
-_AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
-
 ```{python}
 # Q1
 
@@ -68,11 +63,6 @@ _AI use reflection_
 1. __Let's look at a name that is special for members of the church: Brigham. For each year, calculate what proportion of babies named Brigham were born in Idaho and Utah? Make a graph displaying the proportion over time.__  
 
 _type your results and analysis here_
-
-_AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
 
 ```{python}
 # Q2
@@ -88,13 +78,18 @@ _AI use reflection_
 
 _type your results and analysis here_
 
-_AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
-
 ```{python}
 # Q3
 
 
 ```
+
+## AI use reflection
+
+_In the Codex chat you used for this task, type "Report my AI use for this task." Paste its summary here. If you used more than one chat, do this in each one. If you used any other AI tool, say which one and what for. If you didn't use AI, say so._
+
+_The summary isn't graded, but the task's stoplight still applies. See the syllabus for details._
+
+_paste your AI use summary here_
+
+**My comments:** _Do you agree with how it classified your AI use? How did using AI impact your learning?_

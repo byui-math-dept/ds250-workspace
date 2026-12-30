@@ -45,11 +45,6 @@ df = pl.read_json("flights_missing.json")
 
 _Describe your results and analysis here_
 
-_AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
-
 ```{python}
 # Include and execute your code here
 
@@ -61,11 +56,6 @@ _AI use reflection_
 2. __Filling in missing data__ For all the "minutes_delayed" columns, fill in any missing values with the median of that column. For the "num_of" columns, fill in missing values with that column's mean.
 
 _Nothing to write/report for this question_
-
-_AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
 
 ```{python}
 # Include and execute your code here
@@ -79,13 +69,18 @@ _AI use reflection_
 
 _Describe your results and analysis here_
 
-_AI use reflection_
-**Link** to the original chat:
-**The Process** How exactly did you use the tool?
-**The Impact**  How did using AI impact your learning?
-
 ```{python}
 # Include and execute your code here
 
 
 ```
+
+## AI use reflection
+
+_In the Codex chat you used for this task, type "Report my AI use for this task." Paste its summary here. If you used more than one chat, do this in each one. If you used any other AI tool, say which one and what for. If you didn't use AI, say so._
+
+_The summary isn't graded, but the task's stoplight still applies. See the syllabus for details._
+
+_paste your AI use summary here_
+
+**My comments:** _Do you agree with how it classified your AI use? How did using AI impact your learning?_
