@@ -15,8 +15,9 @@ skip=(
 
 failed=0
 while IFS= read -r qmd; do
-  # Code-A-Long walkthroughs have blanks for students to fill in, so they can't render
-  # as written. Each is tested cell by cell instead, skipping the blank cells.
+  # Code-A-Long walkthroughs have blanks for students to fill in (and planned errors
+  # the class video fixes), so they never render as written. CI doesn't test them;
+  # their source is DS250_Polars_Course_Code, where changes get tested before copying here.
   if [[ "$qmd" == *_codealong_* ]]; then echo "SKIP  $qmd (Code-A-Long)"; continue; fi
   for s in "${skip[@]}"; do
     if [[ "$qmd" == "$s" ]]; then echo "SKIP  $qmd"; continue 2; fi

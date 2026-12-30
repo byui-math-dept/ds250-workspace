@@ -23,10 +23,6 @@ LetsPlot.setup_html(isolated_frame=True)
 ```{python}
 # %%
 # Loading JSON data
-# Note: pl.read_json() doesn't support URLs directly, so we use requests
-import requests
-from io import BytesIO
-
 flights = pl.read_json('flights_missing.json')  # already in your projects/unit2 folder
 flights.head()
 ```

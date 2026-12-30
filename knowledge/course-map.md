@@ -3,7 +3,7 @@ name: course-map
 shape: reference
 scope: Every DS 250 unit and task, its AI light, its public task page, its template in this workspace, and the skill it practices. Descriptions only, no solutions.
 consumed_by: [AGENTS.md]
-last_updated: 2026-12-23
+last_updated: 2026-12-30
 provenance:
   sources:
     - "Task pages on the public course site, https://byuidatascience.github.io/DS250-Course-Polars/ (title, AI Use line, Skills line of each page)"
