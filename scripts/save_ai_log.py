@@ -1,16 +1,19 @@
-"""Save this Codex chat as the AI log for one task.
+"""Save this Codex chat as the AI log for one task, and push it to GitHub.
 
 The report-ai-use skill runs this from inside the student's Codex chat:
 
     uv run python scripts/save_ai_log.py unit1_task1
 
 It copies what the student typed, what Codex answered and which files Codex
-edited to ai-logs/<task>/. Running it again in the same chat updates that log.
+edited to ai-logs/<task>/, commits only that log, and pushes. Running it again in
+the same chat updates that log. .codex/rules/ai-log.rules lets Codex run it
+without asking the student.
 """
 
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -42,6 +45,12 @@ def read_chat(chat_id: str) -> list[tuple[datetime, str, str]]:
     return entries
 
 
+def git(*args: str) -> bool:
+    """Run git in the repo without ever stopping to ask for a password."""
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    return subprocess.run(["git", *args], cwd=ROOT, env=env).returncode == 0
+
+
 def main() -> int:
     task = sys.argv[1] if len(sys.argv) == 2 else ""
     if not re.fullmatch(r"unit[1-5]_task[1-4]", task):
@@ -58,7 +67,18 @@ def main() -> int:
     text = [f"# AI log: {task}", "Copied from Codex by scripts/save_ai_log.py."]
     text += [f"## {who} ({when:%Y-%m-%d %H:%M})\n\n{body}" for when, who, body in entries]
     log.write_text("\n\n".join(text) + "\n", encoding="utf-8")
-    print(f"Saved {log.relative_to(ROOT).as_posix()}")
+    name = log.relative_to(ROOT).as_posix()
+    print(f"Saved {name}", flush=True)
+
+    git("add", "--", name)
+    unchanged = git("diff", "--quiet", "HEAD", "--", name)
+    if not unchanged and not git("commit", "--quiet", "-m", f"AI log: {task}", "--", name):
+        print("The log is saved on this computer, but it isn't committed or on GitHub.", file=sys.stderr)
+        return 3
+    if not git("push", "--quiet"):
+        print("The log is saved and committed on this computer, but it isn't on GitHub.", file=sys.stderr)
+        return 3
+    print("The log is on GitHub.")
     return 0
 
 

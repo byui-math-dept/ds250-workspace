@@ -1,4 +1,4 @@
-"""Check scripts/save_ai_log.py on a made-up Codex chat."""
+"""Check scripts/save_ai_log.py on a made-up Codex chat, in a throwaway repo."""
 
 import json
 import os
@@ -16,16 +16,28 @@ def item(kind, **fields):
     return {"payload": {"type": "item_completed", "completed_at_ms": 1767000000000, "item": {"type": kind, **fields}}}
 
 
-def run(home, *args):
-    env = {**os.environ, "CODEX_HOME": home, "CODEX_THREAD_ID": CHAT}
-    return subprocess.run([sys.executable, ROOT / "scripts/save_ai_log.py", *args], env=env).returncode
+def git(*args, cwd):
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, encoding="utf-8").stdout.strip()
 
 
-logs = ROOT / "ai-logs" / "unit1_task1"
-assert not logs.exists(), "run this in a copy with no unit1_task1 log"
-with tempfile.TemporaryDirectory() as home:
-    assert run(home, "unit1_task1") == 1  # no such chat
-    folder = Path(home) / "sessions" / "2026"
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    home, hub, repo = (Path(tmp) / name for name in ("home", "hub.git", "repo"))
+    git("init", "--bare", "-b", "main", str(hub), cwd=tmp)
+    git("clone", str(hub), str(repo), cwd=tmp)
+    git("config", "user.name", "Student", cwd=repo)
+    git("config", "user.email", "student@example.com", cwd=repo)
+    (repo / "scripts").mkdir()
+    shutil.copy(ROOT / "scripts/save_ai_log.py", repo / "scripts")
+    git("add", ".", cwd=repo)
+    git("commit", "-m", "start", cwd=repo)
+    git("push", "-u", "origin", "HEAD:main", cwd=repo)
+
+    def run(*args):
+        env = {**os.environ, "CODEX_HOME": str(home), "CODEX_THREAD_ID": CHAT}
+        return subprocess.run([sys.executable, repo / "scripts/save_ai_log.py", *args], env=env).returncode
+
+    assert run("unit1_task1") == 1  # no such chat
+    folder = home / "sessions" / "2026"
     folder.mkdir(parents=True)
     events = [
         {"payload": {"type": "message", "role": "user", "content": "hidden setup text"}},
@@ -34,17 +46,28 @@ with tempfile.TemporaryDirectory() as home:
         item("FileChange", changes={"projects/unit1/a.qmd": {}}),
         item("AgentMessage", content=[{"type": "Text", "text": "What does your filter keep?"}]),
     ]
-    lines = [json.dumps(e, ensure_ascii=False) for e in events] + ['{"half": ']
-    (folder / f"rollout-{CHAT}.jsonl").write_text("\n".join(lines), encoding="utf-8")
-    try:
-        assert run(home, "../oops") == 2
-        assert run(home, "unit1_task1") == 0
-        assert run(home, "unit1_task1") == 0  # again: updates the same log
-        (log,) = logs.iterdir()
-        text = log.read_text(encoding="utf-8")
-        for expected in ("Why is my chart empty? 🎬", "What does your filter keep?", "a.qmd"):
-            assert expected in text, expected
-        assert "hidden" not in text and "secret" not in text
-    finally:
-        shutil.rmtree(logs, ignore_errors=True)
+    chat = folder / f"rollout-{CHAT}.jsonl"
+    lines = [json.dumps(e, ensure_ascii=False) for e in events]
+    chat.write_text("\n".join(lines + ['{"half": ']), encoding="utf-8")
+
+    (repo / "draft.qmd").write_text("unfinished", encoding="utf-8")
+    git("add", "draft.qmd", cwd=repo)  # staged, but must not go with the log
+    assert run("../oops") == 2
+    assert run("unit1_task1") == 0
+    assert run("unit1_task1") == 0  # again, nothing new: no second commit
+    (log,) = (repo / "ai-logs" / "unit1_task1").iterdir()
+    text = log.read_text(encoding="utf-8")
+    for expected in ("Why is my chart empty? 🎬", "What does your filter keep?", "a.qmd"):
+        assert expected in text, expected
+    assert "hidden" not in text and "secret" not in text
+    name = log.relative_to(repo).as_posix()
+    assert git("log", "--format=%s", "main", cwd=hub).splitlines() == ["AI log: unit1_task1", "start"]
+    assert git("show", "--name-only", "--format=", "main", cwd=hub) == name
+
+    # GitHub can't be reached: say so, and keep the log committed here
+    git("remote", "set-url", "origin", str(Path(tmp) / "gone.git"), cwd=repo)
+    more = item("UserMessage", content=[{"type": "text", "text": "one more question"}])
+    chat.write_text("\n".join([*lines, json.dumps(more)]), encoding="utf-8")
+    assert run("unit1_task1") == 3
+    assert "one more question" in git("show", f"HEAD:{name}", cwd=repo)
 print("save_ai_log.py works")

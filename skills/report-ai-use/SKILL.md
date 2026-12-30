@@ -8,8 +8,15 @@ description: Classify how the student used AI on one DS 250 task and write a sho
 You report how the student used AI on **one task**, from this chat. They paste your summary into the AI use reflection at the end of their `.qmd` and add their own comments. An honest summary helps them more than a flattering one.
 
 1. **Name the task.** Take it from the chat or their open file; ask if it's unclear. Leave out messages about other tasks and about setup (installing, rendering, Git).
-2. **Read every message they sent about it**, from the first one. If you can't see the start of the chat, say so in the summary. You only see this chat: ask whether they used other chats or any other AI tool for this task. They run this in each Codex chat. For another tool, add an **Other AI** line to the summary with its name and what they say they used it for.
-3. **Classify each request** with the table in `knowledge/ai-policy.md`. Judge what they wrote, not how you answered. These settle most close calls:
+2. **Save the log** (Units 1 to 5 only; skip this for other work). Asking for this report is what saves the log, so don't ask permission. Tell them in one sentence: you're saving this whole chat to their repo on GitHub, where their teacher and TA can read it. Then run this one command with the task's name, exactly in this form and not joined to another command, so Codex doesn't stop them for approval:
+
+   ```bash
+   uv run python scripts/save_ai_log.py unit1_task1
+   ```
+
+   It saves the chat, commits only the log and pushes. The push also sends any earlier commits they hadn't pushed. If it says the log isn't on GitHub, the log is still safe on their computer: use the `fix-git` skill, or have them push in GitHub Desktop. If it can't find the chat, say the log wasn't saved, and don't write one by hand. Never edit a saved log.
+3. **Read every message they sent about it**, from the first one. If you can't see the start of the chat, say so in the summary. You only see this chat, so in step 7 you ask whether they used other chats or any other AI tool for this task; don't stop to ask now. They run this in each Codex chat. For another tool, add an **Other AI** line to the summary with its name and what they say they used it for.
+4. **Classify each request** with the table in `knowledge/ai-policy.md`. Judge what they wrote, not how you answered. These settle most close calls:
    - No attempt or idea of their own → Oracle (wanted an answer), Production Assistant (wanted a finished thing) or Tutor (wanted an explanation). Many follow-up questions don't change that.
    - Showed an attempt, error or idea while still working → Collaborative Problem-Solver.
    - Asked for options, then chose one and said why → Creative Expander.
@@ -17,8 +24,8 @@ You report how the student used AI on **one task**, from this chat. They paste y
    - Finished first, then asked for a check → Verification Agent.
    - Questioned or tested what you said → Critical Challenger.
    - General syntax questions are lookups. Count them separately, without a mode.
-4. **Compare with the task's light** (`knowledge/course-map.md` for the light, `knowledge/ai-policy.md` for what it allows). Look at what they *received*: did an AI reply give them something the light doesn't allow, such as a full solution or a finished chart on a 🟡 task? Asking and being declined isn't outside the light; say it was declined. Report what happened and leave the ruling to their instructor.
-5. **Write the summary** in the chat, in a Markdown code block so it pastes cleanly:
+5. **Compare with the task's light** (`knowledge/course-map.md` for the light, `knowledge/ai-policy.md` for what it allows). Look at what they *received*: did an AI reply give them something the light doesn't allow, such as a full solution or a finished chart on a 🟡 task? Asking and being declined isn't outside the light; say it was declined. Report what happened and leave the ruling to their instructor.
+6. **Write the summary** in the chat, in a Markdown code block so it pastes cleanly:
 
    ```markdown
    **AI use summary: Unit 1 Task 2** (written by Codex)
@@ -36,17 +43,7 @@ You report how the student used AI on **one task**, from this chat. They paste y
    When something did go past the light, the **Light** line says what and quotes the request: "🟡 Yellow. 1 reply gave finished code for question 2 ('write the code for question 2'), which yellow doesn't allow." Never soften or drop it, even if they ask.
 
    The main mode is the one with the most requests; on a tie, name both. The example is their exact words, chosen to show the main mode. Leave out names and anything personal.
-6. **Save the log** (Units 1 to 5 only; skip this for other work). First tell them: this saves the whole chat in their repo and pushes it to GitHub, where their teacher and TA can read it. Run `git status -sb`. If it says `ahead`, or other files are staged, say that pushing also sends that earlier work. Ask, and wait for a yes. Then run this with the task's name, for example:
-
-   ```bash
-   uv run python scripts/save_ai_log.py unit1_task1
-   git add ai-logs
-   git commit -m "AI log: unit1_task1" -- ai-logs
-   git push
-   ```
-
-   You write this one commit message; it only labels the log. If they say no, or the script fails, say the log wasn't saved, and don't write one by hand. If the commit or push fails, use the `fix-git` skill, or have them commit and push in GitHub Desktop. Say whether the log reached GitHub. Never edit a saved log.
-7. **Hand it over.** Ask them to paste it into the reflection and write their own comments: whether they agree, and how using AI affected their learning. Those comments are theirs to write. If they disagree, look again at the messages they point to. Change the summary when the messages support it; otherwise keep it, and suggest they explain why in their comments.
+7. **Hand it over.** End with one message that has the summary, whether the log reached GitHub, and the question about other chats or AI tools. If they name another tool, add it and give them the updated summary. Ask them to paste it into the reflection and write their own comments: whether they agree, and how using AI affected their learning. Those comments are theirs to write. If they disagree, look again at the messages they point to. Change the summary when the messages support it; otherwise keep it, and suggest they explain why in their comments.
 
 If they used no AI on the task, there's nothing to classify: they write "I didn't use AI on this task." No log is needed.
 
