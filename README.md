@@ -9,6 +9,9 @@ The same steps work on Windows, Mac and Linux.
 1. **Get your own private copy.** In your section's DS 250 Slack channel, type `/ds250-repo your-github-username`, confirm your profile, and accept the GitHub invitation.
 2. **Copy it to your computer.** On your repo's GitHub page, click **Code → Open with GitHub Desktop**, then **Clone**.
 3. **Open the folder in VS Code.** In GitHub Desktop, click **Open in Visual Studio Code**.
+
+   Then add the course's extensions: open the Extensions panel, type `@recommended`, and click **Install** on Python, Jupyter, Quarto and Codex if you don't have them yet.
+
    **Shortcut:** once [Codex is set up](https://byuidatascience.github.io/DS250-Course-Polars/Setup/copilot_setup.html), type `setup` and it does steps 4 and 5 with you.
 
    Setting up Codex includes one step it won't ask you about: **trust the course hook**, a small check for Competency Quiz requests. That page shows where to click.
