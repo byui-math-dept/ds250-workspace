@@ -1,5 +1,5 @@
 {
-  // VS Code offers to install these when you open the folder.
+  // Type @recommended in the Extensions panel to see and install these.
   "recommendations": [
     "openai.chatgpt",
     "ms-python.python",
