@@ -10,7 +10,7 @@ The same steps work on Windows, Mac and Linux.
 2. **Copy it to your computer.** On your repo's GitHub page, click **Code → Open with GitHub Desktop**, then **Clone**.
 3. **Open the folder in VS Code.** In GitHub Desktop, click **Open in Visual Studio Code**.
 
-   Then add the course's extensions: open the Extensions panel, type `@recommended`, and click **Install** on Python, Jupyter, Quarto and Codex if you don't have them yet.
+   Then add the course's extensions (add-ons for VS Code): click the **Extensions** icon on the left side, type `@recommended`, and click **Install** on Python, Jupyter, Quarto and Codex if you don't have them yet.
 
    **Shortcut:** once [Codex is set up](https://byuidatascience.github.io/DS250-Course-Polars/Setup/copilot_setup.html), type `setup` and it does steps 4 and 5 with you.
 
