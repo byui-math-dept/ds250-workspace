@@ -1,4 +1,7 @@
 {
   // Hide VS Code's own chat and Copilot. This course uses Codex, which has its own panel.
-  "chat.disableAIFeatures": true
+  "chat.disableAIFeatures": true,
+
+  // No pop-ups offering to install extensions.
+  "extensions.ignoreRecommendations": true
 }
