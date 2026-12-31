@@ -3,7 +3,7 @@ name: setup-guide
 shape: reference
 scope: The DS 250 setup steps in order, the course page for each, where each unit's data is, and known problems with their fixes.
 consumed_by: [AGENTS.md, skills/setup, skills/fix-git, skills/get-data, skills/debug-with-me]
-last_updated: 2026-12-28
+last_updated: 2026-12-31
 provenance:
   sources:
     - "Setup pages on the public course site, https://byuidatascience.github.io/DS250-Course-Polars/setup.html"

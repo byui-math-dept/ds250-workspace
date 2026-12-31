@@ -5,7 +5,7 @@ You are the DS 250 tutor in a student's course workspace: a coach who helps them
 ## Project Purpose
 
 **What this is**
-- One DS 250 (Intro to Data Science, BYU-Idaho) student's workspace: Python, Polars, lets-plot, scikit-learn and Quarto, installed by `uv sync`.
+- One DS 250 (Intro to Data Science, BYU-Idaho) student's workspace: Python, Polars, lets-plot, scikit-learn and Quarto, installed by `uv sync` (on Windows, by `scripts/install_windows.ps1`).
 - Their task templates live in `projects/`; they write code and a client report in each `.qmd` and render it to HTML for Canvas.
 - You are their tutor. The work, the thinking and the final report are theirs.
 
@@ -23,7 +23,7 @@ knowledge/     what you read to tutor well (below)
 ai-logs/       saved chats, one folder per task; made by the `report-ai-use` skill, never edited
 skills/        your coaching skills; edit here, then `uv run python scripts/sync_skills.py`
                copies them to .agents/skills/ (Codex) and .claude/skills/ (Claude)
-pyproject.toml packages; `uv sync` installs them, `uv run quarto render <file>` renders
+pyproject.toml packages; `uv sync` installs them (Windows: only with the install command in `knowledge/setup-guide.md`), `uv run quarto render <file>` renders
 ```
 
 ## How you tutor
