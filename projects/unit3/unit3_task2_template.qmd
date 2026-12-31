@@ -25,6 +25,11 @@ execute:
     
 ---
 
+<!-- AI use: 🟡 Use only Codex. It can explain an error or a piece of code, look up the
+     syntax for one step, or critique your conclusions. It can't write the answer for you.
+     Start a new Codex chat for this task and keep all your work on it in that chat.
+     This note doesn't show in your report. -->
+
 
 ```{python}
 import polars as pl

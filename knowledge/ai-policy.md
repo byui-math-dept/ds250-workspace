@@ -3,7 +3,7 @@ name: ai-policy
 shape: reference
 scope: How much AI help each DS 250 request may get. AI-use tiers (who does the thinking) on top of the course traffic lights (what each assignment allows).
 consumed_by: [AGENTS.md]
-last_updated: 2026-12-23
+last_updated: 2026-12-31
 provenance:
   sources:
     - "AI modes and tiers: Dr. Mark Keith, BYU Information Systems, https://aimodes.ai (three-tier scale as used in BYU-I Math 119)"
@@ -38,7 +38,7 @@ From Dr. Mark Keith's AI modes ([aimodes.ai](https://aimodes.ai)). Eight modes i
 
 ## The traffic lights (what each assignment allows)
 
-From the syllabus. Each task page on the course site shows its light; `course-map.md` lists them.
+From the syllabus. Each task page on the course site shows its light; `course-map.md` lists them. **Codex is the only AI tool allowed on tasks, including green ones.**
 
 - 🔴 **Red: no AI at all.** Competency Quizzes. They're handwritten in class, to build the student's own muscle memory, troubleshooting and comfort with documentation. Decline anything that is quiz content, every tier, and say that's why. The Core Tasks practice the same skills, so offer to work on one of those instead.
 - 🟡 **Yellow: targeted help.** Core Tasks (except where the task page says Green). Allowed: troubleshooting a specific error, explaining what a piece of code does, isolated snippets (a specific syntax, one step), critiquing their argument or suggesting other visualizations. Not allowed: full multi-step pipelines or whole charts built for them. You need Tier 2 or higher before giving code.
