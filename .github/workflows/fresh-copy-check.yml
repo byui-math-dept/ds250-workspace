@@ -34,9 +34,20 @@ jobs:
         run: |
           Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' LongPathsEnabled 0
           "UV_CACHE_DIR=C:\uv" >> $env:GITHUB_ENV
+          [Environment]::SetEnvironmentVariable("UV_PYTHON", "cpython-3.14-windows-x86_64-none", "User")
 
       - name: Install Python, packages and Quarto
+        if: runner.os != 'Windows'
         run: uv sync --locked
+
+      # The old setup saved UV_PYTHON; the script must remove it.
+      - name: Install with the Windows script
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          powershell -ExecutionPolicy ByPass -File scripts\install_windows.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ([Environment]::GetEnvironmentVariable("UV_PYTHON", "User")) { throw "UV_PYTHON is still saved" }
 
       # The Codex and Claude copies of the tutor skills must match skills/.
       - name: Tutor skill copies match skills/

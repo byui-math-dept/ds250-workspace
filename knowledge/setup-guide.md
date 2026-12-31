@@ -60,6 +60,13 @@ When data won't load, it's a setup problem, not graded work. Help fully:
 - **The data file is missing, empty (0 bytes) or won't open**: the `get-data` skill gets a fresh copy. Check the size first for Unit 3 "no such table": if the database was deleted, SQLite leaves an empty file with the right name.
 - **Data they load from a web link** (their own data, or an older copy of a template) fails with `TapeError … ('<')`, `object-store error`, `Max retries exceeded` or `timed out`: the download failed, and their code is probably fine. Tell them so. If it's course data, use the file in the folder. Otherwise wait a minute and rerun, then open the link in a browser: if it doesn't open there, it's the site or their internet. If Codex ran the code, it may have blocked the internet; ask them to approve it. Don't turn off certificate checks.
 
+## The install command
+
+Installs Python, the course packages and Quarto. Safe to run again, and it's the repair for most problems below.
+
+- **Mac or Linux**: `uv sync --locked`
+- **Windows**: `powershell -ExecutionPolicy ByPass -File scripts\install_windows.ps1`. It checks the processor and adds the Windows on ARM settings only on those laptops. Always use it instead of plain `uv sync`.
+
 ## Known problems
 
 - **No Run Cell buttons, or a `.qmd` opens as plain text**: the Quarto, Python or Jupyter extension is missing. In VS Code's Extensions panel, type `@recommended` and install them.
@@ -71,13 +78,13 @@ When data won't load, it's a setup problem, not graded work. Help fully:
   - Mac or Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
   - Windows: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
   - After installing, they quit VS Code completely and reopen it, so Codex can find `uv`. Check again after that.
-- **"No module named …"**: they ran plain `python` or `quarto`. Use `uv run python …` or `uv run quarto …`. If it still fails, run `uv sync`.
+- **"No module named …"**: they ran plain `python` or `quarto`. Use `uv run python …` or `uv run quarto …`. If it still fails, run the install again.
 - **Still "No module named" when rendering**: an old Jupyter kernel is in the way. In `uv run jupyter kernelspec list`, the `python3` line should point inside this workspace's `.venv`. If it points somewhere else, explain and ask first, then `uv run jupyter kernelspec remove -y python3`.
 - **VS Code runs cells with the wrong Python**: choose **Select Kernel**, then the one in this workspace's `.venv`.
-- **`uv sync` fails partway**: check the internet connection and free disk space, then run it again. It continues where it stopped.
-- **`.venv` is damaged, or the folder was moved or renamed**: `.venv` holds only installed packages, none of their work. Ask, then delete it and run `uv sync`.
+- **The install fails partway**: check the internet connection and free disk space, then run it again. It continues where it stopped.
+- **`.venv` is damaged, or the folder was moved or renamed**: `.venv` holds only installed packages, none of their work. Ask, then delete it and run the install again.
 - **uv refuses matplotlib, seaborn, plotly, altair, bokeh or plotnine**: that's on purpose. The course uses lets-plot.
-- **Windows: `uv sync` fails building `quarto-cli` with "No such file or directory" or "The filename or extension is too long"**: Windows limits file paths to 260 characters. Run `setx UV_CACHE_DIR C:\uv`, have them quit VS Code completely and reopen it, then `uv sync`. To retry in the same session, set `$env:UV_CACHE_DIR = "C:\uv"` as well.
-- **Windows on ARM** (such as Snapdragon laptops; `$env:PROCESSOR_ARCHITECTURE` says `ARM64`): lets-plot has no ARM version, and Polars rejects the processor ("unknown feature flag"). Use the Intel version of Python: `setx UV_CACHE_DIR C:\uv`, `setx UV_PYTHON cpython-3.14-windows-x86_64-none`, `setx POLARS_SKIP_CPU_CHECK 1`, quit and reopen VS Code, delete `.venv` if there is one, then `uv sync` (about 10 minutes). If it still fails, they ask in the class Slack. The course also has a cloud computer option: `Setup/aws_setup.html`.
+- **Windows: `uv sync` fails building `quarto-cli` with "No such file or directory" or "The filename or extension is too long"**: Windows limits file paths to 260 characters. The Windows install script gives uv a short folder, so run it.
+- **Windows on ARM** (such as Snapdragon laptops): lets-plot has no ARM version, and Polars rejects the processor ("unknown feature flag"). The Windows install script detects ARM and uses the Intel version of Python (about 10 minutes). Don't save `UV_PYTHON` with `setx`: it would break their other courses. Then they quit and reopen VS Code. If it still fails, they ask in the class Slack. The course also has a cloud computer option: `Setup/aws_setup.html`.
 - **Repo invitation missing or expired**: run `/ds250-repo` again in Slack. It never makes a second repo.
 - **Codex says "Unauthorized"**: they're probably signed in with the wrong account. Sign out, then sign in with `username@byui.edu`. If it still happens, ask in the class Slack.
