@@ -44,5 +44,6 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-& $uv run --no-sync python -c "import platform, polars, lets_plot, sklearn; print('Ready: Python', platform.python_version(), platform.machine())"
+# Prove the packages load, and show which Python was installed (win-amd64 is Intel).
+& $uv run --no-sync python -c "import platform, sysconfig, polars, lets_plot, sklearn; print('Ready: Python', platform.python_version(), sysconfig.get_platform())"
 exit $LASTEXITCODE
